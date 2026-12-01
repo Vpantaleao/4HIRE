@@ -8,6 +8,7 @@ import br.com._hire.projeto_web.enums.StatusOrcamento;
 import br.com._hire.projeto_web.enums.StatusPagamento;
 import br.com._hire.projeto_web.exception.ConflitoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
+import br.com._hire.projeto_web.factory.PagamentoFactories;
 import br.com._hire.projeto_web.repository.PagamentoRepository;
 import br.com._hire.projeto_web.repository.SolicitacaoOrcamentoRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +35,7 @@ public class PagamentoService {
 
     private final PagamentoRepository pagamentoRepository;
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
+    private final PagamentoFactories pagamentoFactories;
 
     @Transactional
     public PagamentoResponseDTO criar(PagamentoCreateDTO dto) {
@@ -51,10 +53,7 @@ public class PagamentoService {
             throw new ConflitoException("Já existe um pagamento pendente ou pago para este orçamento");
         }
 
-        Pagamento pagamento = new Pagamento();
-        pagamento.setOrcamento(orcamento);
-        pagamento.setMetodo(dto.metodo());
-        pagamento.setValor(valor);
+        Pagamento pagamento = pagamentoFactories.para(dto.metodo()).criar(orcamento, valor);
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
     }
 
