@@ -44,6 +44,8 @@ public class Pagamento {
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
+    private LocalDateTime dataVencimento;
+
     private LocalDateTime dataPagamento;
 
     @Version
