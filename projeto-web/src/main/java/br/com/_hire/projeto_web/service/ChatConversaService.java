@@ -35,14 +35,15 @@ public class ChatConversaService {
         if (perfil.getUsuario().getId().equals(cliente.getId())) {
             throw new ConflitoException("O prestador não pode abrir conversa consigo mesmo");
         }
-        if (conversaRepository.existsByClienteIdAndPerfilPrestadorId(cliente.getId(), perfil.getId())) {
-            throw new ConflitoException("Já existe uma conversa entre este cliente e este prestador");
-        }
-
-        ChatConversa conversa = new ChatConversa();
-        conversa.setCliente(cliente);
-        conversa.setPerfilPrestador(perfil);
-        return ConversaResponseDTO.de(conversaRepository.save(conversa));
+        ChatConversa conversa = conversaRepository
+            .findByClienteIdAndPerfilPrestadorId(cliente.getId(), perfil.getId())
+            .orElseGet(() -> {
+                ChatConversa nova = new ChatConversa();
+                nova.setCliente(cliente);
+                nova.setPerfilPrestador(perfil);
+                return conversaRepository.save(nova);
+            });
+        return ConversaResponseDTO.de(conversa);
     }
 
     @Transactional(readOnly = true)
