@@ -15,6 +15,7 @@ public record PagamentoResponseDTO(
         StatusPagamento status,
         BigDecimal valor,
         LocalDateTime dataCriacao,
+        LocalDateTime dataVencimento,
         LocalDateTime dataPagamento
 ) {
     public static PagamentoResponseDTO de(Pagamento p) {
@@ -25,6 +26,7 @@ public record PagamentoResponseDTO(
                 p.getStatus(),
                 p.getValor(),
                 p.getDataCriacao(),
+                p.getDataVencimento(),
                 p.getDataPagamento());
     }
 }
