@@ -10,11 +10,11 @@ http:
     type: json
     data: |-
       {
-        "nome": "Pedro Teste",
-        "email": "pedro@teste.com",
+        "nome": "Lucas Teste",
+        "email": "lucas@teste.com",
         "senha": "senha12345",
         "telefone": "81999990000",
-        "cpf": "12345678903"
+        "cpf": "12345678904"
       }
   auth: inherit
 
