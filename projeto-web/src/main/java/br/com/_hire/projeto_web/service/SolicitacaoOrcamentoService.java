@@ -21,14 +21,13 @@ import br.com._hire.projeto_web.repository.HistoricoStatusRepository;
 import br.com._hire.projeto_web.repository.PerfilPrestadorRepository;
 import br.com._hire.projeto_web.repository.SolicitacaoOrcamentoRepository;
 import br.com._hire.projeto_web.repository.UsuarioRepository;
+import br.com._hire.projeto_web.state.EstadoOrcamento;
+import br.com._hire.projeto_web.state.EstadosOrcamento;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import static br.com._hire.projeto_web.enums.StatusOrcamento.*;
@@ -36,16 +35,6 @@ import static br.com._hire.projeto_web.enums.StatusOrcamento.*;
 @Service
 @RequiredArgsConstructor
 public class SolicitacaoOrcamentoService {
-
-    private static final Map<StatusOrcamento, Set<StatusOrcamento>> TRANSICOES = Map.of(
-            SOLICITADO, EnumSet.of(ORCADO, CANCELADO),
-            ORCADO, EnumSet.of(ACEITO, CANCELADO),
-            ACEITO, EnumSet.of(AGENDADO, CANCELADO),
-            AGENDADO, EnumSet.of(EM_ANDAMENTO, CANCELADO),
-            EM_ANDAMENTO, EnumSet.of(CONCLUIDO, CANCELADO),
-            CONCLUIDO, EnumSet.noneOf(StatusOrcamento.class),
-            CANCELADO, EnumSet.noneOf(StatusOrcamento.class)
-    );
 
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
     private final HistoricoStatusRepository historicoRepository;
@@ -125,12 +114,12 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO orcar(UUID id, OrcamentoValoresDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirPrestador(orcamento, dto.usuarioId());
-        validarTransicao(orcamento, ORCADO);
+        StatusOrcamento novo = estadoDe(orcamento).orcar();
 
         orcamento.setValorVisitaTecnica(dto.valorVisitaTecnica());
         orcamento.setValorMaoDeObra(dto.valorMaoDeObra());
         orcamento.setTaxaPlataforma(dto.taxaPlataforma());
-        return transicionar(orcamento, ORCADO, ator, "Valores informados pelo prestador");
+        return transicionar(orcamento, novo, ator, "Valores informados pelo prestador");
     }
 
     /** Cliente aceita os valores: ORCADO -> ACEITO. */
@@ -138,7 +127,7 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO aceitar(UUID id, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirCliente(orcamento, dto.usuarioId());
-        return transicionar(orcamento, ACEITO, ator, dto.observacao());
+        return transicionar(orcamento, estadoDe(orcamento).aceitar(), ator, dto.observacao());
     }
 
     /** Prestador define data e turno: ACEITO -> AGENDADO. */
@@ -146,13 +135,13 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO agendar(UUID id, OrcamentoAgendamentoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirPrestador(orcamento, dto.usuarioId());
-        validarTransicao(orcamento, AGENDADO);
+        StatusOrcamento novo = estadoDe(orcamento).agendar();
 
         orcamento.setDataAgendamento(dto.dataAgendamento());
         if (dto.turnoPreferencia() != null) {
             orcamento.setTurnoPreferencia(dto.turnoPreferencia());
         }
-        return transicionar(orcamento, AGENDADO, ator, "Serviço agendado");
+        return transicionar(orcamento, novo, ator, "Serviço agendado");
     }
 
     /** Prestador inicia o serviço: AGENDADO -> EM_ANDAMENTO. */
@@ -160,7 +149,7 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO iniciar(UUID id, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirPrestador(orcamento, dto.usuarioId());
-        return transicionar(orcamento, EM_ANDAMENTO, ator, dto.observacao());
+        return transicionar(orcamento, estadoDe(orcamento).iniciar(), ator, dto.observacao());
     }
 
     /** Prestador conclui o serviço: EM_ANDAMENTO -> CONCLUIDO. */
@@ -168,7 +157,7 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO concluir(UUID id, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirPrestador(orcamento, dto.usuarioId());
-        return transicionar(orcamento, CONCLUIDO, ator, dto.observacao());
+        return transicionar(orcamento, estadoDe(orcamento).concluir(), ator, dto.observacao());
     }
 
     /** Cliente ou prestador cancelam enquanto o serviço não foi concluído. */
@@ -176,7 +165,7 @@ public class SolicitacaoOrcamentoService {
     public OrcamentoResponseDTO cancelar(UUID id, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirParticipante(orcamento, dto.usuarioId());
-        return transicionar(orcamento, CANCELADO, ator, dto.observacao());
+        return transicionar(orcamento, estadoDe(orcamento).cancelar(), ator, dto.observacao());
     }
 
     SolicitacaoOrcamento buscarEntidade(UUID id) {
@@ -184,16 +173,13 @@ public class SolicitacaoOrcamentoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + id));
     }
 
-    private void validarTransicao(SolicitacaoOrcamento orcamento, StatusOrcamento novo) {
-        StatusOrcamento atual = orcamento.getStatusAtual();
-        if (!TRANSICOES.get(atual).contains(novo)) {
-            throw new ConflitoException("Transição inválida: " + atual + " -> " + novo);
-        }
+    private EstadoOrcamento estadoDe(SolicitacaoOrcamento orcamento) {
+        return EstadosOrcamento.de(orcamento.getStatusAtual());
     }
 
+    /** O estado atual já validou a transição ao devolver o status de destino. */
     private OrcamentoResponseDTO transicionar(SolicitacaoOrcamento orcamento, StatusOrcamento novo,
                                               Usuario ator, String observacao) {
-        validarTransicao(orcamento, novo);
         StatusOrcamento anterior = orcamento.getStatusAtual();
         orcamento.setStatusAtual(novo);
         orcamento = orcamentoRepository.save(orcamento);
