@@ -1,0 +1,31 @@
+info:
+  name: Avaliar
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/avaliacoes"
+  body:
+    type: json
+    data: |-
+      {
+        "orcamentoId": "{{orcamentoId}}",
+        "avaliadorId": "{{clienteId}}",
+        "nota": 5,
+        "comentario": "Ótimo"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
