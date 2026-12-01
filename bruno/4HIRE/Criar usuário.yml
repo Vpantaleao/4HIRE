@@ -1,0 +1,26 @@
+info:
+  name: Criar usuário
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/usuarios"
+  body:
+    type: json
+    data: |-
+      {
+        "nome": "Pedro Teste",
+        "email": "pedro@teste.com",
+        "senha": "senha12345",
+        "telefone": "81999990000",
+        "cpf": "12345678903"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
