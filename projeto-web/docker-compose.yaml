@@ -12,10 +12,4 @@ services:
       - 4hire-data:/var/lib/postgresql/data
 
 volumes:
-  4hire-data:~/4HIRE/projeto-web main* 6s
-  ❯ ss -ltnp | grep 8080
-  LISTEN 0      4096              0.0.0.0:8080       0.0.0.0:*
-  LISTEN 0      4096                 [::]:8080          [::]:*
-  
-  ~/4HIRE/projeto-web main*
-  ❯
+  4hire-data:
