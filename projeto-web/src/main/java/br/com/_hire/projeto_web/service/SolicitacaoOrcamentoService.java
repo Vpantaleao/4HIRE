@@ -68,17 +68,18 @@ public class SolicitacaoOrcamentoService {
             throw new ConflitoException("Já existe um orçamento para esta conversa");
         }
 
-        SolicitacaoOrcamento orcamento = new SolicitacaoOrcamento();
-        orcamento.setCliente(cliente);
-        orcamento.setPerfilPrestador(perfil);
-        orcamento.setCategoria(categoria);
-        orcamento.setConversa(conversa);
-        orcamento.setDescricaoServico(dto.descricaoServico());
-        orcamento.setEnderecoTexto(dto.enderecoTexto());
-        orcamento.setLatitudeServico(dto.latitudeServico());
-        orcamento.setLongitudeServico(dto.longitudeServico());
-        orcamento.setDataAgendamento(dto.dataAgendamento());
-        orcamento.setTurnoPreferencia(dto.turnoPreferencia());
+        SolicitacaoOrcamento orcamento = SolicitacaoOrcamento.builder()
+                .cliente(cliente)
+                .perfilPrestador(perfil)
+                .categoria(categoria)
+                .conversa(conversa)
+                .descricaoServico(dto.descricaoServico())
+                .enderecoTexto(dto.enderecoTexto())
+                .latitudeServico(dto.latitudeServico())
+                .longitudeServico(dto.longitudeServico())
+                .dataAgendamento(dto.dataAgendamento())
+                .turnoPreferencia(dto.turnoPreferencia())
+                .build();
         orcamento = orcamentoRepository.save(orcamento);
 
         registrarHistorico(orcamento, null, SOLICITADO, cliente, "Orçamento solicitado");
