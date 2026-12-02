@@ -6,10 +6,10 @@ import br.com._hire.projeto_web.dto.UsuarioUpdateDTO;
 import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import br.com._hire.projeto_web.exception.ConflitoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.factory.UsuarioComumFactory;
 
 import java.util.List;

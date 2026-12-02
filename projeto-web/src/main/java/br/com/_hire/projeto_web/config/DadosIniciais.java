@@ -1,6 +1,7 @@
 package br.com._hire.projeto_web.config;
 
 import br.com._hire.projeto_web.entity.Categoria;
+import br.com._hire.projeto_web.enums.Perfil;
 import br.com._hire.projeto_web.entity.ChatConversa;
 import br.com._hire.projeto_web.entity.HistoricoStatus;
 import br.com._hire.projeto_web.entity.PerfilPrestador;
@@ -75,6 +76,7 @@ public class DadosIniciais implements CommandLineRunner {
       u.setSenhaHash(passwordEncoder.encode(SENHA_PADRAO));
       u.setTelefone(telefone);
       u.setCpf(cpf);
+      u.setPerfil(Perfil.USUARIO);
       return usuarioRepository.save(u);
     });
   }
