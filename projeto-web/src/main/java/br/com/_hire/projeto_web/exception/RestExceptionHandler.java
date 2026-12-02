@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,6 +39,12 @@ public class RestExceptionHandler {
   @ExceptionHandler(AcessoNegadoException.class)
   public ResponseEntity<ErroResponseDTO> acessoNegado(AcessoNegadoException ex, HttpServletRequest req) {
     return resposta(HttpStatus.FORBIDDEN, ex.getMessage(), req, null);
+  }
+
+  /** Login com e-mail inexistente ou senha errada: mesma mensagem nos dois casos. */
+  @ExceptionHandler(AuthenticationException.class)
+  public ResponseEntity<ErroResponseDTO> naoAutenticado(AuthenticationException ex, HttpServletRequest req) {
+    return resposta(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos", req, null);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
