@@ -1,7 +1,6 @@
 package br.com._hire.projeto_web.config;
 
 import br.com._hire.projeto_web.entity.Categoria;
-import br.com._hire.projeto_web.enums.Perfil;
 import br.com._hire.projeto_web.entity.ChatConversa;
 import br.com._hire.projeto_web.entity.HistoricoStatus;
 import br.com._hire.projeto_web.entity.PerfilPrestador;
@@ -9,6 +8,9 @@ import br.com._hire.projeto_web.entity.PrestadorCategoria;
 import br.com._hire.projeto_web.entity.SolicitacaoOrcamento;
 import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.enums.StatusOrcamento;
+import br.com._hire.projeto_web.factory.AdministradorFactory;
+import br.com._hire.projeto_web.factory.UsuarioComumFactory;
+import br.com._hire.projeto_web.factory.UsuarioFactory;
 import br.com._hire.projeto_web.repository.CategoriaRepository;
 import br.com._hire.projeto_web.repository.ChatConversaRepository;
 import br.com._hire.projeto_web.repository.HistoricoStatusRepository;
@@ -19,7 +21,6 @@ import br.com._hire.projeto_web.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,12 +42,13 @@ public class DadosIniciais implements CommandLineRunner {
   private final ChatConversaRepository conversaRepository;
   private final SolicitacaoOrcamentoRepository orcamentoRepository;
   private final HistoricoStatusRepository historicoRepository;
-  private final PasswordEncoder passwordEncoder;
+  private final UsuarioComumFactory usuarioComumFactory;
+  private final AdministradorFactory administradorFactory;
 
   @Override
   @Transactional
   public void run(String... args) {
-    usuario("Administrador", "admin@4hire.com", "81900000001", "00000000001");
+    usuario(administradorFactory, "Administrador", "admin@4hire.com", "81900000001", "00000000001");
     Usuario diego = usuario("Diego Torres", "diego@4hire.com", "81900000002", "00000000002");
     Usuario joao = usuario("João Eletricista", "joao@4hire.com", "81900000003", "00000000003");
     Usuario ana = usuario("Ana Encanadora", "ana@4hire.com", "81900000004", "00000000004");
@@ -69,16 +71,14 @@ public class DadosIniciais implements CommandLineRunner {
   }
 
   private Usuario usuario(String nome, String email, String telefone, String cpf) {
-    return usuarioRepository.findByEmail(email).orElseGet(() -> {
-      Usuario u = new Usuario();
-      u.setNome(nome);
-      u.setEmail(email);
-      u.setSenhaHash(passwordEncoder.encode(SENHA_PADRAO));
-      u.setTelefone(telefone);
-      u.setCpf(cpf);
-      u.setPerfil(Perfil.USUARIO);
-      return usuarioRepository.save(u);
-    });
+    return usuario(usuarioComumFactory, nome, email, telefone, cpf);
+  }
+
+  /** A fábrica recebida decide o perfil; a senha já sai em hash (Factory Method). */
+  private Usuario usuario(UsuarioFactory fabrica, String nome, String email,
+                          String telefone, String cpf) {
+    return usuarioRepository.findByEmail(email).orElseGet(() ->
+        usuarioRepository.save(fabrica.criar(nome, email, SENHA_PADRAO, telefone, cpf)));
   }
 
   private PerfilPrestador perfil(Usuario usuario, String biografia, int raioKm) {
