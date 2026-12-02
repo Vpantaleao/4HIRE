@@ -1,7 +1,7 @@
 info:
-  name: 04 Árvore de categorias (Composite)
+  name: 50 Árvore de categorias (Composite)
   type: http
-  seq: 5
+  seq: 36
 
 http:
   method: GET
