@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -53,12 +52,6 @@ public class PerfilPrestadorService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Perfil de prestador não encontrado para o usuário: " + usuarioId));
         return PerfilPrestadorResponseDTO.de(perfil);
-    }
-
-    @Transactional(readOnly = true)
-    public List<PerfilPrestadorResponseDTO> listar(boolean apenasAtivos) {
-        List<PerfilPrestador> perfis = apenasAtivos ? perfilRepository.findByAtivoTrue() : perfilRepository.findAll();
-        return perfis.stream().map(PerfilPrestadorResponseDTO::de).toList();
     }
 
     @Transactional

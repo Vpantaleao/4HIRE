@@ -10,11 +10,14 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record PerfilPrestadorCreateDTO(
-        @NotNull UUID usuarioId,
+        @NotNull(message = "Informe o usuário do prestador") UUID usuarioId,
         String biografia,
-        @NotNull @Positive Integer raioAtendimentoKm,
-        @DecimalMin("-90.0") @DecimalMax("90.0") BigDecimal latitudeBase,
-        @DecimalMin("-180.0") @DecimalMax("180.0") BigDecimal longitudeBase
+        @NotNull(message = "Informe o raio de atendimento")
+        @Positive(message = "O raio de atendimento deve ser maior que zero") Integer raioAtendimentoKm,
+        @DecimalMin(value = "-90.0", message = "A latitude deve estar entre -90 e 90")
+        @DecimalMax(value = "90.0", message = "A latitude deve estar entre -90 e 90") BigDecimal latitudeBase,
+        @DecimalMin(value = "-180.0", message = "A longitude deve estar entre -180 e 180")
+        @DecimalMax(value = "180.0", message = "A longitude deve estar entre -180 e 180") BigDecimal longitudeBase
 ) {
     @AssertTrue(message = "latitudeBase e longitudeBase devem ser informadas juntas")
     public boolean isCoordenadasConsistentes() {
