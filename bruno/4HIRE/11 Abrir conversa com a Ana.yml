@@ -1,7 +1,7 @@
 info:
   name: 11 Abrir conversa com a Ana
   type: http
-  seq: 6
+  seq: 9
 
 http:
   method: POST
@@ -10,10 +10,11 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "{{clienteId}}",
         "perfilPrestadorId": "{{perfilAnaId}}"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

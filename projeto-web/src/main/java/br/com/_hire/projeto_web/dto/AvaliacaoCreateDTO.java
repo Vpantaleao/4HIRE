@@ -8,7 +8,6 @@ import java.util.UUID;
 
 public record AvaliacaoCreateDTO(
         @NotNull UUID orcamentoId,
-        @NotNull UUID avaliadorId,
         @NotNull @Min(1) @Max(5) Integer nota,
         String comentario
 ) {

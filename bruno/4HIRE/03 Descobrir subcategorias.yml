@@ -1,12 +1,14 @@
 info:
   name: 03 Descobrir subcategorias
   type: http
-  seq: 4
+  seq: 6
 
 http:
   method: GET
   url: "{{baseUrl}}/categorias/{{raizId}}/subcategorias"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenAna}}"
 
 runtime:
   scripts:

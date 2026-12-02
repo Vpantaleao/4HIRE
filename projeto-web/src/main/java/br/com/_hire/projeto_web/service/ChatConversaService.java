@@ -26,9 +26,10 @@ public class ChatConversaService {
     private final PerfilPrestadorRepository perfilPrestadorRepository;
 
     @Transactional
-    public ConversaResponseDTO criar(ConversaCreateDTO dto) {
-        Usuario cliente = usuarioRepository.findById(dto.clienteId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado: " + dto.clienteId()));
+    /** O cliente é sempre o usuário logado. */
+    public ConversaResponseDTO criar(UUID clienteId, ConversaCreateDTO dto) {
+        Usuario cliente = usuarioRepository.findById(clienteId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado: " + clienteId));
         PerfilPrestador perfil = perfilPrestadorRepository.findById(dto.perfilPrestadorId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Prestador não encontrado: " + dto.perfilPrestadorId()));
 

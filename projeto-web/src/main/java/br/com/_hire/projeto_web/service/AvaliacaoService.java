@@ -27,14 +27,15 @@ public class AvaliacaoService {
     private final PerfilPrestadorRepository perfilPrestadorRepository;
 
     @Transactional
-    public AvaliacaoResponseDTO criar(AvaliacaoCreateDTO dto) {
+    /** O avaliador é sempre o usuário logado. */
+    public AvaliacaoResponseDTO criar(UUID avaliadorId, AvaliacaoCreateDTO dto) {
         SolicitacaoOrcamento orcamento = orcamentoRepository.findById(dto.orcamentoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + dto.orcamentoId()));
 
         if (orcamento.getStatusAtual() != StatusOrcamento.CONCLUIDO) {
             throw new ConflitoException("Só é possível avaliar orçamentos concluídos");
         }
-        if (!orcamento.getCliente().getId().equals(dto.avaliadorId())) {
+        if (!orcamento.getCliente().getId().equals(avaliadorId)) {
             throw new ConflitoException("Somente o cliente do orçamento pode avaliá-lo");
         }
         if (avaliacaoRepository.existsByOrcamentoId(orcamento.getId())) {

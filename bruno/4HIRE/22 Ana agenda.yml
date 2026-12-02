@@ -1,7 +1,7 @@
 info:
   name: 22 Ana agenda
   type: http
-  seq: 17
+  seq: 20
 
 http:
   method: PATCH
@@ -10,11 +10,12 @@ http:
     type: json
     data: |-
       {
-        "usuarioId": "{{anaUsuarioId}}",
         "dataAgendamento": "{{dataFutura}}",
         "turnoPreferencia": "MANHA"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenAna}}"
 
 runtime:
   scripts:

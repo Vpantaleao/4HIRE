@@ -59,7 +59,7 @@ O CORS libera só as origens em `CORS_ORIGEM` (padrão `http://localhost:5173`, 
 
 ## Testar a API
 
-A coleção do Bruno está em `bruno/4HIRE`. Abra a pasta no Bruno, escolha o ambiente `local` e ajuste os ids se necessário.
+A coleção do Bruno está em `bruno/4HIRE`. Abra a pasta no Bruno, escolha o ambiente `local` e rode a coleção em ordem. As requests de login (`00a`, `00b` e `10a`) guardam os tokens da Ana, do João e do cliente novo, e cada request usa o token de quem está agindo: quem envia a mensagem, orça ou avalia vem do token, não do corpo.
 
 ## Formato dos erros
 

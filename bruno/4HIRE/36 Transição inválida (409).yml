@@ -1,7 +1,7 @@
 info:
   name: 36 Transição inválida (409)
   type: http
-  seq: 29
+  seq: 32
 
 http:
   method: PATCH
@@ -10,12 +10,13 @@ http:
     type: json
     data: |-
       {
-        "usuarioId": "{{anaUsuarioId}}",
         "valorVisitaTecnica": 10.00,
         "valorMaoDeObra": 10.00,
         "taxaPlataforma": 1.00
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenAna}}"
 
 runtime:
   scripts:

@@ -1,18 +1,17 @@
 info:
   name: 23 Ana inicia o serviço
   type: http
-  seq: 18
+  seq: 21
 
 http:
   method: PATCH
   url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/iniciar"
   body:
     type: json
-    data: |-
-      {
-        "usuarioId": "{{anaUsuarioId}}"
-      }
-  auth: inherit
+    data: "{}"
+  auth:
+    type: bearer
+    token: "{{tokenAna}}"
 
 runtime:
   scripts:

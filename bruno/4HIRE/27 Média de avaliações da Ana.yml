@@ -1,12 +1,14 @@
 info:
   name: 27 Média de avaliações da Ana
   type: http
-  seq: 22
+  seq: 25
 
 http:
   method: GET
   url: "{{baseUrl}}/avaliacoes/prestador/{{perfilAnaId}}/media"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

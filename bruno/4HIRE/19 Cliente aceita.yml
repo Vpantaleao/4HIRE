@@ -1,18 +1,17 @@
 info:
   name: 19 Cliente aceita
   type: http
-  seq: 14
+  seq: 17
 
 http:
   method: PATCH
   url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/aceitar"
   body:
     type: json
-    data: |-
-      {
-        "usuarioId": "{{clienteId}}"
-      }
-  auth: inherit
+    data: "{}"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

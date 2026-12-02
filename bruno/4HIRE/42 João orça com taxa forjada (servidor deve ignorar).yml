@@ -1,7 +1,7 @@
 info:
   name: 42 João orça com taxa forjada (servidor deve ignorar)
   type: http
-  seq: 35
+  seq: 38
 
 http:
   method: PATCH
@@ -10,12 +10,13 @@ http:
     type: json
     data: |-
       {
-        "usuarioId": "{{joaoUsuarioId}}",
         "valorVisitaTecnica": 50.00,
         "valorMaoDeObra": 120.00,
         "taxaPlataforma": 999.00
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenJoao}}"
 
 runtime:
   scripts:

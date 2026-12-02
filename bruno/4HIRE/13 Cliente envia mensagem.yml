@@ -1,7 +1,7 @@
 info:
   name: 13 Cliente envia mensagem
   type: http
-  seq: 8
+  seq: 11
 
 http:
   method: POST
@@ -10,10 +10,11 @@ http:
     type: json
     data: |-
       {
-        "remetenteId": "{{clienteId}}",
         "conteudoTexto": "Olá Ana, preciso consertar um vazamento."
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

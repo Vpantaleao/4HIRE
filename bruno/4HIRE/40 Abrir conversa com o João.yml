@@ -1,7 +1,7 @@
 info:
   name: 40 Abrir conversa com o João
   type: http
-  seq: 33
+  seq: 36
 
 http:
   method: POST
@@ -10,10 +10,11 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "{{clienteId}}",
         "perfilPrestadorId": "{{perfilJoaoId}}"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:
