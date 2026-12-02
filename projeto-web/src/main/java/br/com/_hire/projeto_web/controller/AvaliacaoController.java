@@ -22,7 +22,8 @@ public class AvaliacaoController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AvaliacaoResponseDTO criar(@Valid @RequestBody AvaliacaoCreateDTO dto) {
-        return service.criar(dto);
+        // TODO(#14): trocar por @AuthenticationPrincipal Usuario usuario -> usuario.getId() e tirar avaliadorId do DTO
+        return service.criar(dto, dto.avaliadorId());
     }
 
     @GetMapping("/{id}")

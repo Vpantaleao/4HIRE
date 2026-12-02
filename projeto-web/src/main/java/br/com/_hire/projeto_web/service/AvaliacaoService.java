@@ -26,15 +26,20 @@ public class AvaliacaoService {
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
     private final PerfilPrestadorRepository perfilPrestadorRepository;
 
+    /**
+     * @param avaliadorId quem está avaliando. Vem separado do DTO para que, quando o login JWT (#14)
+     *                    entrar, o controller passe o id do usuário autenticado ({@code @AuthenticationPrincipal})
+     *                    sem mudar nada aqui.
+     */
     @Transactional
-    public AvaliacaoResponseDTO criar(AvaliacaoCreateDTO dto) {
+    public AvaliacaoResponseDTO criar(AvaliacaoCreateDTO dto, UUID avaliadorId) {
         SolicitacaoOrcamento orcamento = orcamentoRepository.findById(dto.orcamentoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + dto.orcamentoId()));
 
         if (orcamento.getStatusAtual() != StatusOrcamento.CONCLUIDO) {
             throw new ConflitoException("Só é possível avaliar orçamentos concluídos");
         }
-        if (!orcamento.getCliente().getId().equals(dto.avaliadorId())) {
+        if (!orcamento.getCliente().getId().equals(avaliadorId)) {
             throw new ConflitoException("Somente o cliente do orçamento pode avaliá-lo");
         }
         if (avaliacaoRepository.existsByOrcamentoId(orcamento.getId())) {
@@ -68,9 +73,13 @@ public class AvaliacaoService {
     public MediaAvaliacaoDTO media(UUID perfilPrestadorId) {
         exigirPrestador(perfilPrestadorId);
         Double media = avaliacaoRepository.mediaPorPrestador(perfilPrestadorId);
-        double arredondada = media == null ? 0.0 : Math.round(media * 10) / 10.0;
-        return new MediaAvaliacaoDTO(perfilPrestadorId, arredondada,
+        return new MediaAvaliacaoDTO(perfilPrestadorId, arredondarMedia(media),
                 avaliacaoRepository.countByPerfilPrestadorId(perfilPrestadorId));
+    }
+
+    /** Média com 1 casa decimal; sem avaliações, 0.0. Usado aqui e na busca de prestadores. */
+    static double arredondarMedia(Double media) {
+        return media == null ? 0.0 : Math.round(media * 10) / 10.0;
     }
 
     private void exigirPrestador(UUID perfilPrestadorId) {
