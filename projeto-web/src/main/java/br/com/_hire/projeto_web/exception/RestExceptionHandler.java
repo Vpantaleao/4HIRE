@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -78,8 +77,12 @@ public class RestExceptionHandler {
   private ResponseEntity<ErroResponseDTO> resposta(HttpStatus status, String mensagem,
                                                    HttpServletRequest req,
                                                    List<ErroResponseDTO.CampoErro> campos) {
-    ErroResponseDTO corpo = new ErroResponseDTO(LocalDateTime.now(), status.value(),
-        status.getReasonPhrase(), mensagem, req.getRequestURI(), campos);
+    ErroResponseDTO corpo = ErroResponseDTO.builder()
+        .status(status)
+        .mensagem(mensagem)
+        .caminho(req.getRequestURI())
+        .campos(campos)
+        .build();
     return ResponseEntity.status(status).body(corpo);
   }
   @ExceptionHandler(NoResourceFoundException.class)
