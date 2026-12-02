@@ -1,0 +1,22 @@
+info:
+  name: Aceitar Orçamento
+  type: http
+  seq: 21
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orcamentos/98d0449b-806d-44d9-98a9-022be9e5d0e/aceitar"
+  body:
+    type: json
+    data: |-
+      {
+        "usuarioId": "6beb4857-cb35-4f22-8346-45fb7b19827f"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
