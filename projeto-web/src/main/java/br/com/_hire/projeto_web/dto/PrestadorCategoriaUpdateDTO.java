@@ -6,6 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 
 public record PrestadorCategoriaUpdateDTO(
-        @NotNull @PositiveOrZero BigDecimal precoBaseCategoria
+        @NotNull(message = "Informe o preço base")
+        @PositiveOrZero(message = "O preço base não pode ser negativo") BigDecimal precoBaseCategoria
 ) {
 }

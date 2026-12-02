@@ -7,8 +7,9 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record PrestadorCategoriaCreateDTO(
-        @NotNull UUID perfilPrestadorId,
-        @NotNull Integer categoriaId,
-        @NotNull @PositiveOrZero BigDecimal precoBaseCategoria
+        @NotNull(message = "Informe o prestador") UUID perfilPrestadorId,
+        @NotNull(message = "Informe a categoria") Integer categoriaId,
+        @NotNull(message = "Informe o preço base")
+        @PositiveOrZero(message = "O preço base não pode ser negativo") BigDecimal precoBaseCategoria
 ) {
 }
