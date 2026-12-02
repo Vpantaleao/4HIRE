@@ -71,6 +71,14 @@ class ArvoreCategoriasTest {
     }
 
     @Test
+    void ordemAlfabeticaRespeitaOsAcentos() {
+        ArvoreCategorias comAcento = ArvoreCategorias.montar(List.of(
+                categoria(10, "Zeladoria", null), categoria(11, "Água e esgoto", null), categoria(12, "Aulas", null)));
+        assertEquals(List.of("Água e esgoto", "Aulas", "Zeladoria"),
+                comAcento.raizes().stream().map(CategoriaComponente::getNome).toList());
+    }
+
+    @Test
     void listaVaziaGeraArvoreVazia() {
         assertTrue(ArvoreCategorias.montar(List.of()).raizes().isEmpty());
         assertTrue(arvore.localizar(99).isEmpty());

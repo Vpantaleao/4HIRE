@@ -39,6 +39,32 @@ class CriteriosOrdenacaoTest {
     }
 
     @Test
+    void porNomeRespeitaOsAcentosDoPortugues() {
+        List<PrestadorBuscaDTO> lista = List.of(
+                prestador("Zé", 0, 0, null), prestador("Ângela", 0, 0, null), prestador("Ana", 0, 0, null));
+        // comparando pelo código do caractere, "Ângela" iria para depois de "Zé"
+        assertEquals(List.of("Ana", "Ângela", "Zé"), nomes(criterios.ordenar(lista, "nome")));
+    }
+
+    @Test
+    void estrategiaComChaveEmMaiusculaTambemEhEncontrada() {
+        CriterioOrdenacaoPrestadores comMaiuscula = new CriterioOrdenacaoPrestadores() {
+            @Override
+            public String chave() {
+                return "Recentes";
+            }
+
+            @Override
+            public Comparator<PrestadorBuscaDTO> comparador() {
+                return OrdenacaoPorNome.POR_NOME;
+            }
+        };
+        CriteriosOrdenacao comNova = new CriteriosOrdenacao(List.of(new OrdenacaoPorNome(), comMaiuscula));
+        assertEquals(comMaiuscula, comNova.obter("recentes"));
+        assertEquals(comMaiuscula, comNova.obter("RECENTES"));
+    }
+
+    @Test
     void porNotaColocaAMaiorMediaPrimeiroEDesempataPeloTotalDeAvaliacoes() {
         // João e Bia têm 4,5; Bia vem antes por ter mais avaliações
         assertEquals(List.of("Ana", "bia", "João", "Caio"), nomes(criterios.ordenar(todos, "nota")));

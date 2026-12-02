@@ -2,10 +2,12 @@ package br.com._hire.projeto_web.composite;
 
 import br.com._hire.projeto_web.entity.Categoria;
 
+import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -18,8 +20,9 @@ import java.util.stream.Collectors;
  */
 public final class ArvoreCategorias {
 
+    // Collator pt-BR: "Água" fica junto do "A", e não depois do "Z"
     private static final Comparator<Categoria> POR_NOME =
-            Comparator.comparing(Categoria::getNome, String.CASE_INSENSITIVE_ORDER);
+            Comparator.comparing(Categoria::getNome, Collator.getInstance(Locale.of("pt", "BR")));
 
     private final List<CategoriaComponente> raizes;
     private final Map<Integer, CategoriaComponente> porId;

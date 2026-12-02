@@ -20,7 +20,7 @@ public class CriteriosOrdenacao {
 
     public CriteriosOrdenacao(List<CriterioOrdenacaoPrestadores> criterios) {
         for (CriterioOrdenacaoPrestadores criterio : criterios) {
-            CriterioOrdenacaoPrestadores anterior = porChave.put(criterio.chave(), criterio);
+            CriterioOrdenacaoPrestadores anterior = porChave.put(normalizar(criterio.chave()), criterio);
             if (anterior != null) {
                 throw new IllegalStateException("Critério de ordenação duplicado: " + criterio.chave());
             }
@@ -35,12 +35,17 @@ public class CriteriosOrdenacao {
         if (chave == null || chave.isBlank()) {
             return porChave.get(OrdenacaoPorNome.CHAVE);
         }
-        CriterioOrdenacaoPrestadores criterio = porChave.get(chave.trim().toLowerCase(Locale.ROOT));
+        CriterioOrdenacaoPrestadores criterio = porChave.get(normalizar(chave));
         if (criterio == null) {
             throw new RegraNegocioException("Valor inválido para 'ordenarPor': '" + chave
                     + "'. Use um destes: " + String.join(", ", porChave.keySet()));
         }
         return criterio;
+    }
+
+    // a mesma regra vale para a chave registrada e para a recebida na requisição
+    private static String normalizar(String chave) {
+        return chave.trim().toLowerCase(Locale.ROOT);
     }
 
     public List<PrestadorBuscaDTO> ordenar(List<PrestadorBuscaDTO> prestadores, String chave) {
