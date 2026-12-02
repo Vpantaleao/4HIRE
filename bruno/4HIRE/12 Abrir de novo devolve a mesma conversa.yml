@@ -1,7 +1,7 @@
 info:
   name: 12 Abrir de novo devolve a mesma conversa
   type: http
-  seq: 7
+  seq: 10
 
 http:
   method: POST
@@ -10,10 +10,11 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "{{clienteId}}",
         "perfilPrestadorId": "{{perfilAnaId}}"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

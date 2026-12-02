@@ -1,12 +1,14 @@
 info:
   name: 50 Árvore de categorias (Composite)
   type: http
-  seq: 36
+  seq: 42
 
 http:
   method: GET
   url: "{{baseUrl}}/categorias/arvore"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

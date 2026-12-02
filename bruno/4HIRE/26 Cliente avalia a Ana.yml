@@ -1,7 +1,7 @@
 info:
   name: 26 Cliente avalia a Ana
   type: http
-  seq: 21
+  seq: 24
 
 http:
   method: POST
@@ -11,11 +11,12 @@ http:
     data: |-
       {
         "orcamentoId": "{{orcamentoId}}",
-        "avaliadorId": "{{clienteId}}",
         "nota": 5,
         "comentario": "Serviço excelente"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

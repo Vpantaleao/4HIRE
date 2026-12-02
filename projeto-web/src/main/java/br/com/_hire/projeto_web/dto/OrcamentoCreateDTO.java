@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record OrcamentoCreateDTO(
-        @NotNull UUID clienteId,
         @NotNull UUID perfilPrestadorId,
         @NotNull Integer categoriaId,
         @NotNull UUID conversaId,

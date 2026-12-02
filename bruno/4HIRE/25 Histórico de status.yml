@@ -1,12 +1,14 @@
 info:
   name: 25 Histórico de status
   type: http
-  seq: 20
+  seq: 23
 
 http:
   method: GET
   url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/historico"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

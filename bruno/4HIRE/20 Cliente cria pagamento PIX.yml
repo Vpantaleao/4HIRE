@@ -1,7 +1,7 @@
 info:
   name: 20 Cliente cria pagamento PIX
   type: http
-  seq: 15
+  seq: 18
 
 http:
   method: POST
@@ -13,7 +13,9 @@ http:
         "orcamentoId": "{{orcamentoId}}",
         "metodo": "PIX"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

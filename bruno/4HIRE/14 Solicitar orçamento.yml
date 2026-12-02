@@ -1,7 +1,7 @@
 info:
   name: 14 Solicitar orçamento
   type: http
-  seq: 9
+  seq: 12
 
 http:
   method: POST
@@ -10,14 +10,15 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "{{clienteId}}",
         "perfilPrestadorId": "{{perfilAnaId}}",
         "categoriaId": {{catEncanadorId}},
         "conversaId": "{{conversaId}}",
         "descricaoServico": "Vazamento na pia da cozinha",
         "enderecoTexto": "Rua das Flores, 100, Recife"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

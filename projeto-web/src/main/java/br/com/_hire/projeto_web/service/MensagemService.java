@@ -26,9 +26,10 @@ public class MensagemService {
     private final UsuarioRepository usuarioRepository;
 
     @Transactional
-    public MensagemResponseDTO enviar(UUID conversaId, MensagemCreateDTO dto) {
+    /** O remetente é sempre o usuário logado. */
+    public MensagemResponseDTO enviar(UUID conversaId, UUID remetenteId, MensagemCreateDTO dto) {
         ChatConversa conversa = conversaService.buscarEntidade(conversaId);
-        Usuario remetente = buscarUsuario(dto.remetenteId());
+        Usuario remetente = buscarUsuario(remetenteId);
         exigirParticipante(conversa, remetente.getId());
 
         Mensagem mensagem = new Mensagem();

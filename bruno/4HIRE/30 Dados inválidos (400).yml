@@ -1,7 +1,7 @@
 info:
   name: 30 Dados inválidos (400)
   type: http
-  seq: 23
+  seq: 26
 
 http:
   method: POST
@@ -16,7 +16,7 @@ http:
         "telefone": "",
         "cpf": ""
       }
-  auth: inherit
+  auth: none
 
 runtime:
   scripts:

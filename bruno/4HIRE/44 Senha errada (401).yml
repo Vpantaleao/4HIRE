@@ -1,0 +1,41 @@
+info:
+  name: 44 Senha errada (401)
+  type: http
+  seq: 40
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "ana@4hire.com",
+        "senha": "senha-errada"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 401", function () {
+          expect(res.status).to.equal(401);
+        });
+
+        test("mensagem genérica", function () {
+          expect(res.body.mensagem).to.equal("E-mail ou senha inválidos");
+        });
+
+        test("não devolve token", function () {
+          expect(res.body).to.not.have.property("token");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Senha errada (ou e-mail inexistente) dá 401 com a mesma mensagem, sem dizer qual dos dois errou.

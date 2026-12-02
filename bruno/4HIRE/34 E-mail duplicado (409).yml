@@ -1,7 +1,7 @@
 info:
   name: 34 E-mail duplicado (409)
   type: http
-  seq: 27
+  seq: 30
 
 http:
   method: POST
@@ -16,7 +16,7 @@ http:
         "telefone": "81900000002",
         "cpf": "99999999999"
       }
-  auth: inherit
+  auth: none
 
 runtime:
   scripts:

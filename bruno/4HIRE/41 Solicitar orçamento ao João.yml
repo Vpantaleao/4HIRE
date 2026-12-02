@@ -1,7 +1,7 @@
 info:
   name: 41 Solicitar orçamento ao João
   type: http
-  seq: 34
+  seq: 37
 
 http:
   method: POST
@@ -10,14 +10,15 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "{{clienteId}}",
         "perfilPrestadorId": "{{perfilJoaoId}}",
         "categoriaId": {{catEletricistaId}},
         "conversaId": "{{conversaJoaoId}}",
         "descricaoServico": "Trocar a fiação da cozinha",
         "enderecoTexto": "Rua das Flores, 100, Recife"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:
