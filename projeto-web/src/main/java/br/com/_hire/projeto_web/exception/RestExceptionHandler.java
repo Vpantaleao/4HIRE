@@ -3,6 +3,7 @@ package br.com._hire.projeto_web.exception;
 import br.com._hire.projeto_web.dto.ErroResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -80,5 +81,10 @@ public class RestExceptionHandler {
     ErroResponseDTO corpo = new ErroResponseDTO(LocalDateTime.now(), status.value(),
         status.getReasonPhrase(), mensagem, req.getRequestURI(), campos);
     return ResponseEntity.status(status).body(corpo);
+  }
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ResponseEntity<ErroResponseDTO> rotaInexistente(NoResourceFoundException ex,
+                                                         HttpServletRequest req) {
+    return resposta(HttpStatus.NOT_FOUND, "Recurso não encontrado: " + req.getRequestURI(), req, null);
   }
 }

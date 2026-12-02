@@ -26,6 +26,8 @@ import br.com._hire.projeto_web.state.EstadosOrcamento;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import br.com._hire.projeto_web.event.OrcamentoStatusAlterado;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.UUID;
@@ -42,6 +44,7 @@ public class SolicitacaoOrcamentoService {
     private final PerfilPrestadorRepository perfilPrestadorRepository;
     private final CategoriaRepository categoriaRepository;
     private final ChatConversaRepository conversaRepository;
+    private final ApplicationEventPublisher eventos;
 
     @Transactional
     public OrcamentoResponseDTO criar(OrcamentoCreateDTO dto) {
@@ -185,6 +188,9 @@ public class SolicitacaoOrcamentoService {
         orcamento.setStatusAtual(novo);
         orcamento = orcamentoRepository.save(orcamento);
         registrarHistorico(orcamento, anterior, novo, ator, observacao);
+        eventos.publishEvent(new OrcamentoStatusAlterado(
+            orcamento.getId(), orcamento.getConversa().getId(),
+            anterior, novo, ator.getId()));
         return OrcamentoResponseDTO.de(orcamento);
     }
 
