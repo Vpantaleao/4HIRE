@@ -7,11 +7,10 @@ import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import br.com._hire.projeto_web.factory.UsuarioComumFactory;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +20,7 @@ import java.util.UUID;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final UsuarioComumFactory usuarioComumFactory;
 
     @Transactional
     public UsuarioResponseDTO criar(UsuarioCreateDTO dto) {
@@ -32,12 +31,8 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado");
         }
 
-        Usuario usuario = new Usuario();
-        usuario.setNome(dto.nome());
-        usuario.setEmail(dto.email());
-        usuario.setSenhaHash(passwordEncoder.encode(dto.senha()));
-        usuario.setTelefone(dto.telefone());
-        usuario.setCpf(dto.cpf());
+        Usuario usuario = usuarioComumFactory.criar(
+                dto.nome(), dto.email(), dto.senha(), dto.telefone(), dto.cpf());
 
         return UsuarioResponseDTO.de(usuarioRepository.save(usuario));
     }
