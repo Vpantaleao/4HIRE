@@ -1,0 +1,38 @@
+info:
+  name: 50 Árvore de categorias (Composite)
+  type: http
+  seq: 36
+
+http:
+  method: GET
+  url: "{{baseUrl}}/categorias/arvore"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("a raiz é um nó composto com as subcategorias aninhadas", function () {
+          const raiz = res.body.find((c) => c.nome === "Reparos domésticos");
+          expect(raiz.folha).to.equal(false);
+          const nomes = raiz.subcategorias.map((c) => c.nome);
+          expect(nomes).to.include.members(["Eletricista", "Encanador", "Pintor"]);
+        });
+
+        test("categoria sem subcategorias é folha", function () {
+          const raiz = res.body.find((c) => c.nome === "Reparos domésticos");
+          const encanador = raiz.subcategorias.find((c) => c.nome === "Encanador");
+          expect(encanador.folha).to.equal(true);
+          expect(encanador.subcategorias).to.have.length(0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
