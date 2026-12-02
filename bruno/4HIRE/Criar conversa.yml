@@ -10,8 +10,8 @@ http:
     type: json
     data: |-
       {
-        "clienteId": "fb32cbb3-c3cd-4acf-a896-977c69b3c303",
-        "perfilPrestadorId": "b4d19af9-444b-4be1-8edc-d5a331d6cee4"
+        "clienteId": "6beb4857-cb35-4f22-8346-45fb7b19827f",
+        "perfilPrestadorId": "5885c904-ba32-4853-b331-ca0127131105"
       }
   auth: inherit
 

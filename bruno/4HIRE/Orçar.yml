@@ -1,0 +1,25 @@
+info:
+  name: Orçar
+  type: http
+  seq: 18
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orcamentos/98d0449b-806d-44d9-98a9-022bed9e5d0e/orcar"
+  body:
+    type: json
+    data: |-
+      {
+        "usuarioId": "83191199-26e2-4f88-8b79-2a5eebc04a20",
+        "valorVisitaTecnica": 50.00,
+        "valorMaoDeObra": 120.00,
+        "taxaPlataforma": 17.00
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
