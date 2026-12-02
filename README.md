@@ -51,7 +51,11 @@ POST /auth/login
 { "email": "diego@4hire.com", "senha": "senha12345" }
 ```
 
-Resposta: `{ "token": "...", "nome": "Diego Torres", "perfil": "USUARIO" }`. Sem token (ou com token inválido/expirado) a API responde 401; e-mail ou senha errados também dão 401, com a mensagem "E-mail ou senha inválidos".
+Resposta: `{ "token": "...", "nome": "Diego Torres", "perfil": "USUARIO" }`.
+
+Rotas só de administrador (usuário comum recebe 403): criar, editar e excluir categoria (`POST /categorias`, `PUT` e `DELETE /categorias/{id}`) e verificar prestador (`PATCH /prestadores/{id}/verificacao`).
+
+O CORS libera só as origens em `CORS_ORIGEM` (padrão `http://localhost:5173`, o Vite). Sem token (ou com token inválido/expirado) a API responde 401; e-mail ou senha errados também dão 401, com a mensagem "E-mail ou senha inválidos".
 
 ## Testar a API
 
@@ -76,7 +80,7 @@ Todos os erros saem no mesmo formato:
 |---|---|
 | 400 | dado inválido ou JSON malformado |
 | 401 | sem token, token inválido, ou e-mail/senha errados no login |
-| 403 | usuário sem permissão para a ação |
+| 403 | usuário sem permissão para a ação (ex.: usuário comum em rota de administrador) |
 | 404 | recurso não encontrado |
 | 409 | conflito (e-mail repetido, transição de status inválida) |
 | 500 | erro inesperado, sem detalhes internos |
