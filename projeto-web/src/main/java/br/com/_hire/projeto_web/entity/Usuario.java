@@ -1,8 +1,10 @@
 package br.com._hire.projeto_web.entity;
 
+import br.com._hire.projeto_web.enums.Perfil;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -39,6 +41,11 @@ public class Usuario {
     @NotBlank
     @Column(unique = true, nullable = false)
     private String cpf;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Perfil perfil;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadoEm;
