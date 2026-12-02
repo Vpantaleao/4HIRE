@@ -1,0 +1,35 @@
+info:
+  name: 12 Abrir de novo devolve a mesma conversa
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/conversas"
+  body:
+    type: json
+    data: |-
+      {
+        "clienteId": "{{clienteId}}",
+        "perfilPrestadorId": "{{perfilAnaId}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 201", function () {
+          expect(res.status).to.equal(201);
+        });
+
+        test("é a mesma conversa (não deu 409)", function () {
+          expect(res.body.id).to.equal(bru.getVar("conversaId"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

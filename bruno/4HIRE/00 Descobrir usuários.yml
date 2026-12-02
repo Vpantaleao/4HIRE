@@ -1,0 +1,40 @@
+info:
+  name: 00 Descobrir usuários
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/usuarios"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const lista = res.body;
+        const porEmail = (e) => lista.find((u) => u.email === e);
+        bru.setVar("adminId", porEmail("admin@4hire.com")?.id);
+        bru.setVar("diegoId", porEmail("diego@4hire.com")?.id);
+        bru.setVar("joaoUsuarioId", porEmail("joao@4hire.com")?.id);
+        bru.setVar("anaUsuarioId", porEmail("ana@4hire.com")?.id);
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("achou os usuários dos dados iniciais", function () {
+          expect(bru.getVar("anaUsuarioId")).to.be.a("string");
+          expect(bru.getVar("joaoUsuarioId")).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Descobre os ids dos usuários criados pelos dados iniciais (admin, Diego, João e Ana) e guarda em variáveis. Rode esta primeira.
