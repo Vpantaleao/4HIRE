@@ -9,7 +9,6 @@ import java.util.UUID;
 public record OrcamentoValoresDTO(
         @NotNull UUID usuarioId,
         @NotNull @PositiveOrZero BigDecimal valorVisitaTecnica,
-        @NotNull @PositiveOrZero BigDecimal valorMaoDeObra,
-        @NotNull @PositiveOrZero BigDecimal taxaPlataforma
+        @NotNull @PositiveOrZero BigDecimal valorMaoDeObra
 ) {
 }
