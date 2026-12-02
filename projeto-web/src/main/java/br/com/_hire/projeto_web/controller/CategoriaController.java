@@ -1,5 +1,6 @@
 package br.com._hire.projeto_web.controller;
 
+import br.com._hire.projeto_web.dto.CategoriaArvoreDTO;
 import br.com._hire.projeto_web.dto.CategoriaCreateDTO;
 import br.com._hire.projeto_web.dto.CategoriaResponseDTO;
 import br.com._hire.projeto_web.dto.CategoriaUpdateDTO;
@@ -32,6 +33,12 @@ public class CategoriaController {
     @GetMapping("/raizes")
     public List<CategoriaResponseDTO> raizes() {
         return service.listarRaizes();
+    }
+
+    /** Hierarquia completa já aninhada (padrão Composite). */
+    @GetMapping("/arvore")
+    public List<CategoriaArvoreDTO> arvore() {
+        return service.arvore();
     }
 
     @GetMapping("/{id}")

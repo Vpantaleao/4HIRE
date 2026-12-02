@@ -1,5 +1,8 @@
 package br.com._hire.projeto_web.service;
 
+import br.com._hire.projeto_web.composite.ArvoreCategorias;
+import br.com._hire.projeto_web.composite.CategoriaComponente;
+import br.com._hire.projeto_web.dto.CategoriaArvoreDTO;
 import br.com._hire.projeto_web.dto.CategoriaCreateDTO;
 import br.com._hire.projeto_web.dto.CategoriaResponseDTO;
 import br.com._hire.projeto_web.dto.CategoriaUpdateDTO;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -58,6 +62,25 @@ public class CategoriaService {
         buscarEntidade(categoriaPaiId);
         return categoriaRepository.findByCategoriaPaiId(categoriaPaiId).stream()
                 .map(CategoriaResponseDTO::de).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoriaArvoreDTO> arvore() {
+        return montarArvore().raizes().stream()
+                .map(CategoriaArvoreDTO::de).toList();
+    }
+
+    /** Id da categoria e de todas as suas subcategorias, em qualquer nível (usado na busca). */
+    @Transactional(readOnly = true)
+    public Set<Integer> idsDaSubarvore(Integer categoriaId) {
+        buscarEntidade(categoriaId);
+        return montarArvore().localizar(categoriaId)
+                .map(CategoriaComponente::idsDaSubarvore)
+                .orElse(Set.of(categoriaId));
+    }
+
+    private ArvoreCategorias montarArvore() {
+        return ArvoreCategorias.montar(categoriaRepository.findAll());
     }
 
     @Transactional
