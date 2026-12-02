@@ -1,0 +1,28 @@
+info:
+  name: 18 Cliente marca como lidas
+  type: http
+  seq: 13
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/conversas/{{conversaId}}/mensagens/lidas?leitorId={{clienteId}}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("marcou pelo menos 1", function () {
+          expect(res.body.marcadas).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,28 @@
+info:
+  name: 21 Confirmar pagamento
+  type: http
+  seq: 16
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/pagamentos/{{pagamentoId}}/confirmar"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("vai para PAGO", function () {
+          expect(res.body.status).to.equal("PAGO");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

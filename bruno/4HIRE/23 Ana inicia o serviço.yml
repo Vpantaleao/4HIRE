@@ -1,0 +1,34 @@
+info:
+  name: 23 Ana inicia o serviço
+  type: http
+  seq: 18
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/iniciar"
+  body:
+    type: json
+    data: |-
+      {
+        "usuarioId": "{{anaUsuarioId}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("vai para EM_ANDAMENTO", function () {
+          expect(res.body.statusAtual).to.equal("EM_ANDAMENTO");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
