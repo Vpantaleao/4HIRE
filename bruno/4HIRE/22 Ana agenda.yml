@@ -1,0 +1,36 @@
+info:
+  name: 22 Ana agenda
+  type: http
+  seq: 17
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/agendar"
+  body:
+    type: json
+    data: |-
+      {
+        "usuarioId": "{{anaUsuarioId}}",
+        "dataAgendamento": "{{dataFutura}}",
+        "turnoPreferencia": "MANHA"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("vai para AGENDADO", function () {
+          expect(res.body.statusAtual).to.equal("AGENDADO");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,5 +1,5 @@
 info:
-  name: Dados Inválidos
+  name: 30 Dados inválidos (400)
   type: http
   seq: 23
 
@@ -17,6 +17,19 @@ http:
         "cpf": ""
       }
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 400", function () {
+          expect(res.status).to.equal(400);
+        });
+
+        test("lista os campos inválidos", function () {
+          expect(res.body.mensagem).to.equal("Dados inválidos");
+          expect(res.body.campos.length).to.be.at.least(1);
+        });
 
 settings:
   encodeUrl: true

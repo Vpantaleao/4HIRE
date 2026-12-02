@@ -2,22 +2,4 @@ name: local
 variables:
   - name: baseUrl
     value: http://localhost:8081
-    description: ""
-  - name: clienteId
-    value: 6beb4857-cb35-4f22-8346-45fb7b19827f   # Diego
-    description: ""
-  - name: prestadorUsuarioId
-    value: 7f09cf7d-5f9f-4dc1-9220-83e7a50e9068   # João (usuário)
-    description: ""
-  - name: perfilId
-    value: b4d19af9-444b-4be1-8edc-d5a331d6cee4   # João (perfil)
-    description: ""
-  - name: conversaId
-    value: 1a6e8c79-91cc-4a3d-8df5-250cc76e30d5
-    description: ""
-  - name: orcamentoId
-    value: 61a3202e-f10c-4264-b61d-e96dd954e409
-    description: ""
-  - name: outroUsuarioId
-    value: 83191199-26e2-4f88-8b79-2a5eebc04a20   # Ana, não participa da conversa Diego↔João
-    description: ""
+    description: "URL da API. Os demais ids são descobertos pelas requests 00 a 03."

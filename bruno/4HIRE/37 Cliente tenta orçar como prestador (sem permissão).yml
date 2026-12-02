@@ -1,0 +1,35 @@
+info:
+  name: 37 Cliente tenta orçar como prestador (sem permissão)
+  type: http
+  seq: 30
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/orcar"
+  body:
+    type: json
+    data: |-
+      {
+        "usuarioId": "{{clienteId}}",
+        "valorVisitaTecnica": 10.00,
+        "valorMaoDeObra": 10.00,
+        "taxaPlataforma": 1.00
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("negado (403, ou 409 enquanto o service não usar AcessoNegadoException)", function () {
+          expect([403, 409]).to.include(res.status);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Quando o time trocar o exigirPrestador para AcessoNegadoException, o esperado passa a ser só 403.

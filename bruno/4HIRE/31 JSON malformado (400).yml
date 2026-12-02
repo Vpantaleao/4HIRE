@@ -1,22 +1,23 @@
 info:
-  name: Criar usuário
+  name: 31 JSON malformado (400)
   type: http
-  seq: 1
+  seq: 24
 
 http:
   method: POST
   url: "{{baseUrl}}/usuarios"
   body:
     type: json
-    data: |-
-      {
-        "nome": "Lucas Teste",
-        "email": "lucas@teste.com",
-        "senha": "senha12345",
-        "telefone": "81999990000",
-        "cpf": "12345678904"
-      }
+    data: "{ quebrado"
   auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 400", function () {
+          expect(res.status).to.equal(400);
+        });
 
 settings:
   encodeUrl: true

@@ -1,0 +1,29 @@
+info:
+  name: 16 Chat recebeu a mensagem de sistema (Observer)
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/conversas/{{conversaId}}/mensagens"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("o Observer gravou a mensagem [Sistema]", function () {
+          const sistema = res.body.filter((m) => m.conteudoTexto.startsWith("[Sistema]"));
+          expect(sistema.length).to.be.at.least(1);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
