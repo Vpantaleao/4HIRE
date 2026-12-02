@@ -62,3 +62,7 @@ Todos os erros saem no mesmo formato:
 | 404 | recurso não encontrado |
 | 409 | conflito (e-mail repetido, transição de status inválida) |
 | 500 | erro inesperado, sem detalhes internos |
+
+## Padrões de projeto
+
+- **Observer** (eventos do Spring): quando o status de um orçamento muda, o `SolicitacaoOrcamentoService` publica um `OrcamentoStatusAlterado` e o `OrcamentoStatusListener` grava uma mensagem de sistema na conversa.
