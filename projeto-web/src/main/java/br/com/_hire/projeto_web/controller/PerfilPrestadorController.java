@@ -4,6 +4,8 @@ import br.com._hire.projeto_web.dto.PerfilPrestadorCreateDTO;
 import br.com._hire.projeto_web.dto.PerfilPrestadorResponseDTO;
 import br.com._hire.projeto_web.dto.PerfilPrestadorUpdateDTO;
 import br.com._hire.projeto_web.dto.PerfilPrestadorVerificacaoDTO;
+import br.com._hire.projeto_web.dto.PrestadorBuscaDTO;
+import br.com._hire.projeto_web.service.BuscaPrestadorService;
 import br.com._hire.projeto_web.service.PerfilPrestadorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import java.util.UUID;
 public class PerfilPrestadorController {
 
     private final PerfilPrestadorService service;
+    private final BuscaPrestadorService buscaService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -26,9 +29,17 @@ public class PerfilPrestadorController {
         return service.criar(dto);
     }
 
+    /**
+     * Busca de prestadores. Sem filtros, lista todos os ativos.
+     * {@code categoriaId} inclui as subcategorias (Composite); {@code ordenarPor} = nome | nota | preco (Strategy).
+     * {@code apenasAtivos=false} existe para o chat mostrar o nome de prestadores já desativados.
+     */
     @GetMapping
-    public List<PerfilPrestadorResponseDTO> listar(@RequestParam(defaultValue = "true") boolean apenasAtivos) {
-        return service.listar(apenasAtivos);
+    public List<PrestadorBuscaDTO> buscar(@RequestParam(required = false) Integer categoriaId,
+                                          @RequestParam(required = false) String nome,
+                                          @RequestParam(required = false) String ordenarPor,
+                                          @RequestParam(defaultValue = "true") boolean apenasAtivos) {
+        return buscaService.buscar(categoriaId, nome, ordenarPor, apenasAtivos);
     }
 
     @GetMapping("/{id}")
