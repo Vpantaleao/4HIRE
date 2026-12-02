@@ -23,12 +23,14 @@ import br.com._hire.projeto_web.repository.SolicitacaoOrcamentoRepository;
 import br.com._hire.projeto_web.repository.UsuarioRepository;
 import br.com._hire.projeto_web.state.EstadoOrcamento;
 import br.com._hire.projeto_web.state.EstadosOrcamento;
+import br.com._hire.projeto_web.strategy.CalculoTaxaPlataforma;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import br.com._hire.projeto_web.event.OrcamentoStatusAlterado;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,6 +47,7 @@ public class SolicitacaoOrcamentoService {
     private final CategoriaRepository categoriaRepository;
     private final ChatConversaRepository conversaRepository;
     private final ApplicationEventPublisher eventos;
+    private final CalculoTaxaPlataforma calculoTaxaPlataforma;
 
     @Transactional
     public OrcamentoResponseDTO criar(OrcamentoCreateDTO dto) {
@@ -113,16 +116,18 @@ public class SolicitacaoOrcamentoService {
                 .map(HistoricoStatusResponseDTO::de).toList();
     }
 
-    /** Prestador informa os valores: SOLICITADO -> ORCADO. */
+    /** Prestador informa visita e mão de obra; a taxa da plataforma é calculada aqui: SOLICITADO -> ORCADO. */
     @Transactional
     public OrcamentoResponseDTO orcar(UUID id, OrcamentoValoresDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
         Usuario ator = exigirPrestador(orcamento, dto.usuarioId());
         StatusOrcamento novo = estadoDe(orcamento).orcar();
 
+        BigDecimal valorServico = dto.valorVisitaTecnica().add(dto.valorMaoDeObra());
+
         orcamento.setValorVisitaTecnica(dto.valorVisitaTecnica());
         orcamento.setValorMaoDeObra(dto.valorMaoDeObra());
-        orcamento.setTaxaPlataforma(dto.taxaPlataforma());
+        orcamento.setTaxaPlataforma(calculoTaxaPlataforma.calcular(valorServico));
         return transicionar(orcamento, novo, ator, "Valores informados pelo prestador");
     }
 
@@ -189,8 +194,8 @@ public class SolicitacaoOrcamentoService {
         orcamento = orcamentoRepository.save(orcamento);
         registrarHistorico(orcamento, anterior, novo, ator, observacao);
         eventos.publishEvent(new OrcamentoStatusAlterado(
-            orcamento.getId(), orcamento.getConversa().getId(),
-            anterior, novo, ator.getId()));
+                orcamento.getId(), orcamento.getConversa().getId(),
+                anterior, novo, ator.getId()));
         return OrcamentoResponseDTO.de(orcamento);
     }
 
