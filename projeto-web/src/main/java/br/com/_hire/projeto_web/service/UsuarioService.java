@@ -25,10 +25,10 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponseDTO criar(UsuarioCreateDTO dto) {
         if (usuarioRepository.existsByEmail(dto.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+            throw new ConflitoException("E-mail já cadastrado");
         }
         if (usuarioRepository.existsByCpf(dto.cpf())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "CPF já cadastrado");
+            throw new ConflitoException("CPF já cadastrado");
         }
 
         Usuario usuario = usuarioComumFactory.criar(
@@ -55,7 +55,7 @@ public class UsuarioService {
 
         boolean mudouEmail = !usuario.getEmail().equals(dto.email());
         if (mudouEmail && usuarioRepository.existsByEmail(dto.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado");
+            throw new ConflitoException("E-mail já cadastrado");
         }
 
         usuario.setNome(dto.nome());
@@ -68,13 +68,13 @@ public class UsuarioService {
     @Transactional
     public void deletar(UUID id) {
         if (!usuarioRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado");
+            throw new RecursoNaoEncontradoException("Usuário não encontrado");
         }
         usuarioRepository.deleteById(id);
     }
 
     private Usuario buscarEntidade(UUID id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado"));
     }
 }

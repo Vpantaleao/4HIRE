@@ -5,7 +5,7 @@ import br.com._hire.projeto_web.dto.MensagemResponseDTO;
 import br.com._hire.projeto_web.entity.ChatConversa;
 import br.com._hire.projeto_web.entity.Mensagem;
 import br.com._hire.projeto_web.entity.Usuario;
-import br.com._hire.projeto_web.exception.ConflitoException;
+import br.com._hire.projeto_web.exception.AcessoNegadoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.repository.MensagemRepository;
 import br.com._hire.projeto_web.repository.UsuarioRepository;
@@ -75,7 +75,7 @@ public class MensagemService {
         UUID clienteId = conversa.getCliente().getId();
         UUID prestadorUsuarioId = conversa.getPerfilPrestador().getUsuario().getId();
         if (!usuarioId.equals(clienteId) && !usuarioId.equals(prestadorUsuarioId)) {
-            throw new ConflitoException("Este usuário não participa da conversa");
+            throw new AcessoNegadoException("Este usuário não participa da conversa");
         }
     }
 }

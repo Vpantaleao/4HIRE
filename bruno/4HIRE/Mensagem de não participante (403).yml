@@ -1,0 +1,29 @@
+info:
+  name: Mensagem de não participante (403)
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/conversas/{{conversaId}}/mensagens"
+  body:
+    type: json
+    data: |-
+      {
+        "remetenteId": "{{outroUsuarioId}}",
+        "conteudoTexto": "Não devia conseguir enviar"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: es.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
