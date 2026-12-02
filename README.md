@@ -15,7 +15,13 @@ Requisitos: JDK 21, Docker e Docker Compose.
    docker compose up -d
    ```
 
-2. API:
+2. Variáveis de ambiente (na pasta `projeto-web`): copie `.env.example` para `.env` e preencha o `JWT_SECRET`. Sem ele a API não sobe. O `.env` não vai para o Git.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. API:
 
    ```bash
    ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
@@ -23,7 +29,7 @@ Requisitos: JDK 21, Docker e Docker Compose.
 
    A API sobe em `http://localhost:8081`. Se a porta 8080 estiver livre no seu computador, pode omitir o argumento.
 
-3. Na primeira subida, a aplicação cria os dados de teste automaticamente (e não duplica nada nas seguintes).
+4. Na primeira subida, a aplicação cria os dados de teste automaticamente (e não duplica nada nas seguintes).
 
 ## Usuários de teste
 
@@ -35,6 +41,17 @@ Senha de todos: `senha12345`
 | Diego Torres | diego@4hire.com | cliente |
 | João Eletricista | joao@4hire.com | prestador (Eletricista) |
 | Ana Encanadora | ana@4hire.com | prestador (Encanador) |
+
+## Autenticação
+
+Só `POST /usuarios` (cadastro) e `POST /auth/login` são abertos. O resto exige o token no cabeçalho `Authorization: Bearer <token>`.
+
+```http
+POST /auth/login
+{ "email": "diego@4hire.com", "senha": "senha12345" }
+```
+
+Resposta: `{ "token": "...", "nome": "Diego Torres", "perfil": "USUARIO" }`. Sem token (ou com token inválido/expirado) a API responde 401; e-mail ou senha errados também dão 401, com a mensagem "E-mail ou senha inválidos".
 
 ## Testar a API
 
@@ -58,6 +75,7 @@ Todos os erros saem no mesmo formato:
 | Status | Quando |
 |---|---|
 | 400 | dado inválido ou JSON malformado |
+| 401 | sem token, token inválido, ou e-mail/senha errados no login |
 | 403 | usuário sem permissão para a ação |
 | 404 | recurso não encontrado |
 | 409 | conflito (e-mail repetido, transição de status inválida) |
