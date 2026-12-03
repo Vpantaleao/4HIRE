@@ -37,18 +37,8 @@ public class PagamentoController {
         return service.listarPorOrcamento(orcamentoId);
     }
 
-    @PatchMapping("/{id}/confirmar")
-    public PagamentoResponseDTO confirmar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado) {
-        return service.confirmar(id, logado.getId());
-    }
-
-    @PatchMapping("/{id}/falhar")
-    public PagamentoResponseDTO falhar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado) {
-        return service.falhar(id, logado.getId());
-    }
-
     @PatchMapping("/{id}/estornar")
-    public PagamentoResponseDTO estornar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado) {
-        return service.estornar(id, logado.getId());
+    public PagamentoResponseDTO estornar(@PathVariable UUID id) {
+        return service.estornar(id);
     }
 }

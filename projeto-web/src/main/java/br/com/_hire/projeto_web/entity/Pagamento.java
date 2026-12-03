@@ -48,6 +48,10 @@ public class Pagamento {
 
     private LocalDateTime dataPagamento;
 
+    /** Identificador da cobrança no gateway; é por ele que o webhook acha o pagamento. */
+    @Column(unique = true, length = 64)
+    private String transacaoGateway;
+
     @Version
     private Long versao;
 

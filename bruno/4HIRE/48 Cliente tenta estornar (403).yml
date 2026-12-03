@@ -1,0 +1,28 @@
+info:
+  name: 48 Cliente tenta estornar (403)
+  type: http
+  seq: 44
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/pagamentos/{{pagamentoId}}/estornar"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 403", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Estorno é só do administrador; o próprio cliente do orçamento recebe 403.

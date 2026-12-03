@@ -1,0 +1,36 @@
+info:
+  name: 47 Gateway recusa pagamento já pago (409)
+  type: http
+  seq: 43
+
+http:
+  method: POST
+  url: "{{baseUrl}}/webhooks/pagamentos"
+  headers:
+    - name: X-Gateway-Assinatura
+      value: "{{gatewaySegredo}}"
+  body:
+    type: json
+    data: |-
+      {
+        "transacaoId": "{{transacaoGateway}}",
+        "status": "RECUSADO"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 409", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Um pagamento PAGO não volta para FALHOU; só pode ser estornado.

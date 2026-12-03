@@ -1,0 +1,41 @@
+info:
+  name: 00c Login do admin
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "admin@4hire.com",
+        "senha": "senha12345"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("tokenAdmin", res.body.token);
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("devolve token, nome e perfil", function () {
+          expect(res.body.token).to.be.a("string");
+          expect(res.body.nome).to.be.a("string");
+          expect(res.body.perfil).to.equal("ADMINISTRADOR");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Faz login como administrador (usado no estorno de pagamento) e guarda o token.

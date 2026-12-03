@@ -1,14 +1,14 @@
 info:
-  name: 21 Confirmar pagamento
+  name: 49 Admin estorna o pagamento
   type: http
-  seq: 19
+  seq: 45
 
 http:
   method: PATCH
-  url: "{{baseUrl}}/pagamentos/{{pagamentoId}}/confirmar"
+  url: "{{baseUrl}}/pagamentos/{{pagamentoId}}/estornar"
   auth:
     type: bearer
-    token: "{{tokenCliente}}"
+    token: "{{tokenAdmin}}"
 
 runtime:
   scripts:
@@ -18,8 +18,8 @@ runtime:
           expect(res.status).to.equal(200);
         });
 
-        test("vai para PAGO", function () {
-          expect(res.body.status).to.equal("PAGO");
+        test("vai para ESTORNADO", function () {
+          expect(res.body.status).to.equal("ESTORNADO");
         });
 
 settings:
@@ -28,3 +28,5 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+docs: O administrador estorna o pagamento PAGO da request 21 (o gateway simulado é avisado).
