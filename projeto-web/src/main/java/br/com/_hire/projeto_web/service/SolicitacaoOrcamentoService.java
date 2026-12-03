@@ -13,7 +13,6 @@ import br.com._hire.projeto_web.entity.PerfilPrestador;
 import br.com._hire.projeto_web.entity.SolicitacaoOrcamento;
 import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.enums.StatusOrcamento;
-import br.com._hire.projeto_web.exception.AcessoNegadoException;
 import br.com._hire.projeto_web.exception.ConflitoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.repository.CategoriaRepository;
@@ -99,15 +98,19 @@ public class SolicitacaoOrcamentoService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrcamentoResponseDTO> listarPorCliente(UUID clienteId) {
-        return orcamentoRepository.findByClienteIdOrderByDataSolicitacaoDesc(clienteId).stream()
-                .map(OrcamentoResponseDTO::de).toList();
+    public List<OrcamentoResponseDTO> listarPorCliente(UUID clienteId, StatusOrcamento status) {
+        List<SolicitacaoOrcamento> orcamentos = status == null
+                ? orcamentoRepository.findByClienteIdOrderByDataSolicitacaoDesc(clienteId)
+                : orcamentoRepository.findByClienteIdAndStatusAtualOrderByDataSolicitacaoDesc(clienteId, status);
+        return orcamentos.stream().map(OrcamentoResponseDTO::de).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<OrcamentoResponseDTO> listarPorPrestador(UUID perfilPrestadorId) {
-        return orcamentoRepository.findByPerfilPrestadorIdOrderByDataSolicitacaoDesc(perfilPrestadorId).stream()
-                .map(OrcamentoResponseDTO::de).toList();
+    public List<OrcamentoResponseDTO> listarPorPrestador(UUID perfilPrestadorId, StatusOrcamento status) {
+        List<SolicitacaoOrcamento> orcamentos = status == null
+                ? orcamentoRepository.findByPerfilPrestadorIdOrderByDataSolicitacaoDesc(perfilPrestadorId)
+                : orcamentoRepository.findByPerfilPrestadorIdAndStatusAtualOrderByDataSolicitacaoDesc(perfilPrestadorId, status);
+        return orcamentos.stream().map(OrcamentoResponseDTO::de).toList();
     }
 
     @Transactional(readOnly = true)
@@ -210,7 +213,7 @@ public class SolicitacaoOrcamentoService {
 
     private Usuario exigirCliente(SolicitacaoOrcamento orcamento, UUID usuarioId) {
         if (!orcamento.getCliente().getId().equals(usuarioId)) {
-            throw new AcessoNegadoException("Somente o cliente do orçamento pode realizar esta ação");
+            throw new ConflitoException("Somente o cliente do orçamento pode realizar esta ação");
         }
         return orcamento.getCliente();
     }
@@ -218,7 +221,7 @@ public class SolicitacaoOrcamentoService {
     private Usuario exigirPrestador(SolicitacaoOrcamento orcamento, UUID usuarioId) {
         Usuario prestador = orcamento.getPerfilPrestador().getUsuario();
         if (!prestador.getId().equals(usuarioId)) {
-            throw new AcessoNegadoException("Somente o prestador do orçamento pode realizar esta ação");
+            throw new ConflitoException("Somente o prestador do orçamento pode realizar esta ação");
         }
         return prestador;
     }
@@ -231,6 +234,6 @@ public class SolicitacaoOrcamentoService {
         if (prestador.getId().equals(usuarioId)) {
             return prestador;
         }
-        throw new AcessoNegadoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
+        throw new ConflitoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
     }
 }
