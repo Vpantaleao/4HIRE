@@ -6,15 +6,20 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
 @Table(name = "usuario")
 @Getter @Setter
 @NoArgsConstructor @AllArgsConstructor
-public class Usuario {
+public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -53,5 +58,24 @@ public class Usuario {
     @PrePersist
     void aoCriar() {
         this.criadoEm = LocalDateTime.now();
+    }
+
+    // --- UserDetails: o Spring Security enxerga o Usuario por aqui ---
+
+    /** O perfil vira a role (ROLE_ADMINISTRADOR / ROLE_USUARIO), usada por hasRole(...). */
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + perfil.name()));
+    }
+
+    @Override
+    public String getPassword() {
+        return senhaHash;
+    }
+
+    /** O login é feito pelo e-mail. */
+    @Override
+    public String getUsername() {
+        return email;
     }
 }

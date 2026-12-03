@@ -1,12 +1,14 @@
 info:
   name: 18 Cliente marca como lidas
   type: http
-  seq: 13
+  seq: 16
 
 http:
   method: PATCH
-  url: "{{baseUrl}}/conversas/{{conversaId}}/mensagens/lidas?leitorId={{clienteId}}"
-  auth: inherit
+  url: "{{baseUrl}}/conversas/{{conversaId}}/mensagens/lidas"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

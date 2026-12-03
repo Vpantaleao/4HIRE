@@ -1,0 +1,41 @@
+info:
+  name: 00a Login da Ana
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/auth/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "ana@4hire.com",
+        "senha": "senha12345"
+      }
+  auth: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("tokenAna", res.body.token);
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("devolve token, nome e perfil", function () {
+          expect(res.body.token).to.be.a("string");
+          expect(res.body.nome).to.be.a("string");
+          expect(res.body.perfil).to.equal("USUARIO");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Faz login como Ana (prestadora) e guarda o token. Rode antes de tudo.

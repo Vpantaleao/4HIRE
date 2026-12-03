@@ -5,11 +5,10 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 public record OrcamentoAgendamentoDTO(
-        @NotNull UUID usuarioId,
-        @NotNull @Future LocalDateTime dataAgendamento,
+        @NotNull(message = "A data de agendamento é obrigatória")
+        @Future(message = "A data de agendamento deve ser no futuro") LocalDateTime dataAgendamento,
         TurnoPreferencia turnoPreferencia
 ) {
 }

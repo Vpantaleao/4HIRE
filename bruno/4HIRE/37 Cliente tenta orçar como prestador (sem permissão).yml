@@ -1,7 +1,7 @@
 info:
   name: 37 Cliente tenta orçar como prestador (sem permissão)
   type: http
-  seq: 30
+  seq: 33
 
 http:
   method: PATCH
@@ -10,12 +10,13 @@ http:
     type: json
     data: |-
       {
-        "usuarioId": "{{clienteId}}",
         "valorVisitaTecnica": 10.00,
         "valorMaoDeObra": 10.00,
         "taxaPlataforma": 1.00
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

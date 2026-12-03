@@ -3,10 +3,12 @@ package br.com._hire.projeto_web.controller;
 import br.com._hire.projeto_web.dto.AvaliacaoCreateDTO;
 import br.com._hire.projeto_web.dto.AvaliacaoResponseDTO;
 import br.com._hire.projeto_web.dto.MediaAvaliacaoDTO;
+import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.service.AvaliacaoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,9 +23,9 @@ public class AvaliacaoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AvaliacaoResponseDTO criar(@Valid @RequestBody AvaliacaoCreateDTO dto) {
-        // TODO(#14): trocar por @AuthenticationPrincipal Usuario usuario -> usuario.getId() e tirar avaliadorId do DTO
-        return service.criar(dto, dto.avaliadorId());
+    public AvaliacaoResponseDTO criar(@AuthenticationPrincipal Usuario logado,
+                                      @Valid @RequestBody AvaliacaoCreateDTO dto) {
+        return service.criar(logado.getId(), dto);
     }
 
     @GetMapping("/{id}")

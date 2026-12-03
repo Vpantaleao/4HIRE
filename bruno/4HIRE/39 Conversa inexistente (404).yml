@@ -1,12 +1,14 @@
 info:
   name: 39 Conversa inexistente (404)
   type: http
-  seq: 32
+  seq: 35
 
 http:
   method: GET
   url: "{{baseUrl}}/conversas/00000000-0000-0000-0000-000000000000"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

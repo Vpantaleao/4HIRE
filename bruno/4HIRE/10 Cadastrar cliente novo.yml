@@ -1,7 +1,7 @@
 info:
   name: 10 Cadastrar cliente novo
   type: http
-  seq: 5
+  seq: 7
 
 http:
   method: POST
@@ -16,7 +16,7 @@ http:
         "telefone": "81999990000",
         "cpf": "{{cpfDemo}}"
       }
-  auth: inherit
+  auth: none
 
 runtime:
   scripts:

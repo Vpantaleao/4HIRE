@@ -2,10 +2,12 @@ package br.com._hire.projeto_web.controller;
 
 import br.com._hire.projeto_web.dto.ConversaCreateDTO;
 import br.com._hire.projeto_web.dto.ConversaResponseDTO;
+import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.service.ChatConversaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,8 +22,9 @@ public class ChatConversaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ConversaResponseDTO criar(@Valid @RequestBody ConversaCreateDTO dto) {
-        return service.criar(dto);
+    public ConversaResponseDTO criar(@AuthenticationPrincipal Usuario logado,
+                                     @Valid @RequestBody ConversaCreateDTO dto) {
+        return service.criar(logado.getId(), dto);
     }
 
     @GetMapping("/{id}")

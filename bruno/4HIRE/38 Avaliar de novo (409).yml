@@ -1,7 +1,7 @@
 info:
   name: 38 Avaliar de novo (409)
   type: http
-  seq: 31
+  seq: 34
 
 http:
   method: POST
@@ -11,11 +11,12 @@ http:
     data: |-
       {
         "orcamentoId": "{{orcamentoId}}",
-        "avaliadorId": "{{clienteId}}",
         "nota": 4,
         "comentario": "De novo"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

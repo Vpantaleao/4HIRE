@@ -26,13 +26,9 @@ public class AvaliacaoService {
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
     private final PerfilPrestadorRepository perfilPrestadorRepository;
 
-    /**
-     * @param avaliadorId quem está avaliando. Vem separado do DTO para que, quando o login JWT (#14)
-     *                    entrar, o controller passe o id do usuário autenticado ({@code @AuthenticationPrincipal})
-     *                    sem mudar nada aqui.
-     */
+    /** O avaliador é sempre o usuário logado. */
     @Transactional
-    public AvaliacaoResponseDTO criar(AvaliacaoCreateDTO dto, UUID avaliadorId) {
+    public AvaliacaoResponseDTO criar(UUID avaliadorId, AvaliacaoCreateDTO dto) {
         SolicitacaoOrcamento orcamento = orcamentoRepository.findById(dto.orcamentoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + dto.orcamentoId()));
 

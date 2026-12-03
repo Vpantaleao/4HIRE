@@ -6,7 +6,9 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/prestadores?categoriaId={{raizId}}"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

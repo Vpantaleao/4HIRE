@@ -1,7 +1,7 @@
 info:
   name: 35 Não participante envia mensagem (403)
   type: http
-  seq: 28
+  seq: 31
 
 http:
   method: POST
@@ -10,10 +10,11 @@ http:
     type: json
     data: |-
       {
-        "remetenteId": "{{joaoUsuarioId}}",
         "conteudoTexto": "Eu não participo desta conversa"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenJoao}}"
 
 runtime:
   scripts:

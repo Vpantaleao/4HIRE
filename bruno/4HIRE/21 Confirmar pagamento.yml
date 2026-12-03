@@ -1,12 +1,14 @@
 info:
   name: 21 Confirmar pagamento
   type: http
-  seq: 16
+  seq: 19
 
 http:
   method: PATCH
   url: "{{baseUrl}}/pagamentos/{{pagamentoId}}/confirmar"
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:

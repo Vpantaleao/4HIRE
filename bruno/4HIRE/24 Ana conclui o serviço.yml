@@ -1,18 +1,17 @@
 info:
   name: 24 Ana conclui o serviço
   type: http
-  seq: 19
+  seq: 22
 
 http:
   method: PATCH
   url: "{{baseUrl}}/orcamentos/{{orcamentoId}}/concluir"
   body:
     type: json
-    data: |-
-      {
-        "usuarioId": "{{anaUsuarioId}}"
-      }
-  auth: inherit
+    data: "{}"
+  auth:
+    type: bearer
+    token: "{{tokenAna}}"
 
 runtime:
   scripts:

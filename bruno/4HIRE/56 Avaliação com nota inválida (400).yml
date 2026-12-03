@@ -11,10 +11,11 @@ http:
     data: |-
       {
         "orcamentoId": "00000000-0000-0000-0000-000000000000",
-        "avaliadorId": "00000000-0000-0000-0000-000000000000",
         "nota": 6
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
 
 runtime:
   scripts:
