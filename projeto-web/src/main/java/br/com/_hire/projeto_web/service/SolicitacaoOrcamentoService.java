@@ -13,6 +13,7 @@ import br.com._hire.projeto_web.entity.PerfilPrestador;
 import br.com._hire.projeto_web.entity.SolicitacaoOrcamento;
 import br.com._hire.projeto_web.entity.Usuario;
 import br.com._hire.projeto_web.enums.StatusOrcamento;
+import br.com._hire.projeto_web.exception.AcessoNegadoException;
 import br.com._hire.projeto_web.exception.ConflitoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.repository.CategoriaRepository;
@@ -50,7 +51,6 @@ public class SolicitacaoOrcamentoService {
     private final CalculoTaxaPlataforma calculoTaxaPlataforma;
 
     @Transactional
-    /** O cliente é sempre o usuário logado. */
     public OrcamentoResponseDTO criar(UUID clienteId, OrcamentoCreateDTO dto) {
         Usuario cliente = usuarioRepository.findById(clienteId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado: " + clienteId));
@@ -117,7 +117,6 @@ public class SolicitacaoOrcamentoService {
                 .map(HistoricoStatusResponseDTO::de).toList();
     }
 
-    /** Prestador informa visita e mão de obra; a taxa da plataforma é calculada aqui: SOLICITADO -> ORCADO. */
     @Transactional
     public OrcamentoResponseDTO orcar(UUID id, UUID usuarioId, OrcamentoValoresDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -132,7 +131,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, novo, ator, "Valores informados pelo prestador");
     }
 
-    /** Cliente aceita os valores: ORCADO -> ACEITO. */
     @Transactional
     public OrcamentoResponseDTO aceitar(UUID id, UUID usuarioId, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -140,7 +138,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, estadoDe(orcamento).aceitar(), ator, observacao(dto));
     }
 
-    /** Prestador define data e turno: ACEITO -> AGENDADO. */
     @Transactional
     public OrcamentoResponseDTO agendar(UUID id, UUID usuarioId, OrcamentoAgendamentoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -154,7 +151,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, novo, ator, "Serviço agendado");
     }
 
-    /** Prestador inicia o serviço: AGENDADO -> EM_ANDAMENTO. */
     @Transactional
     public OrcamentoResponseDTO iniciar(UUID id, UUID usuarioId, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -162,7 +158,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, estadoDe(orcamento).iniciar(), ator, observacao(dto));
     }
 
-    /** Prestador conclui o serviço: EM_ANDAMENTO -> CONCLUIDO. */
     @Transactional
     public OrcamentoResponseDTO concluir(UUID id, UUID usuarioId, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -170,7 +165,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, estadoDe(orcamento).concluir(), ator, observacao(dto));
     }
 
-    /** Cliente ou prestador cancelam enquanto o serviço não foi concluído. */
     @Transactional
     public OrcamentoResponseDTO cancelar(UUID id, UUID usuarioId, OrcamentoTransicaoDTO dto) {
         SolicitacaoOrcamento orcamento = buscarEntidade(id);
@@ -178,7 +172,6 @@ public class SolicitacaoOrcamentoService {
         return transicionar(orcamento, estadoDe(orcamento).cancelar(), ator, observacao(dto));
     }
 
-    /** O corpo das transições é opcional: só carrega uma observação. */
     private static String observacao(OrcamentoTransicaoDTO dto) {
         return dto == null ? null : dto.observacao();
     }
@@ -192,7 +185,6 @@ public class SolicitacaoOrcamentoService {
         return EstadosOrcamento.de(orcamento.getStatusAtual());
     }
 
-    /** O estado atual já validou a transição ao devolver o status de destino. */
     private OrcamentoResponseDTO transicionar(SolicitacaoOrcamento orcamento, StatusOrcamento novo,
                                               Usuario ator, String observacao) {
         StatusOrcamento anterior = orcamento.getStatusAtual();
@@ -218,7 +210,7 @@ public class SolicitacaoOrcamentoService {
 
     private Usuario exigirCliente(SolicitacaoOrcamento orcamento, UUID usuarioId) {
         if (!orcamento.getCliente().getId().equals(usuarioId)) {
-            throw new ConflitoException("Somente o cliente do orçamento pode realizar esta ação");
+            throw new AcessoNegadoException("Somente o cliente do orçamento pode realizar esta ação");
         }
         return orcamento.getCliente();
     }
@@ -226,7 +218,7 @@ public class SolicitacaoOrcamentoService {
     private Usuario exigirPrestador(SolicitacaoOrcamento orcamento, UUID usuarioId) {
         Usuario prestador = orcamento.getPerfilPrestador().getUsuario();
         if (!prestador.getId().equals(usuarioId)) {
-            throw new ConflitoException("Somente o prestador do orçamento pode realizar esta ação");
+            throw new AcessoNegadoException("Somente o prestador do orçamento pode realizar esta ação");
         }
         return prestador;
     }
@@ -239,6 +231,6 @@ public class SolicitacaoOrcamentoService {
         if (prestador.getId().equals(usuarioId)) {
             return prestador;
         }
-        throw new ConflitoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
+        throw new AcessoNegadoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
     }
 }
