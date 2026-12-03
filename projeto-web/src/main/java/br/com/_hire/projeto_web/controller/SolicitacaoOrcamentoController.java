@@ -7,6 +7,7 @@ import br.com._hire.projeto_web.dto.OrcamentoResponseDTO;
 import br.com._hire.projeto_web.dto.OrcamentoTransicaoDTO;
 import br.com._hire.projeto_web.dto.OrcamentoValoresDTO;
 import br.com._hire.projeto_web.entity.Usuario;
+import br.com._hire.projeto_web.enums.StatusOrcamento;
 import br.com._hire.projeto_web.service.SolicitacaoOrcamentoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +38,15 @@ public class SolicitacaoOrcamentoController {
     }
 
     @GetMapping("/cliente/{clienteId}")
-    public List<OrcamentoResponseDTO> porCliente(@PathVariable UUID clienteId) {
-        return service.listarPorCliente(clienteId);
+    public List<OrcamentoResponseDTO> porCliente(@PathVariable UUID clienteId,
+                                                 @RequestParam(required = false) StatusOrcamento status) {
+        return service.listarPorCliente(clienteId, status);
     }
 
     @GetMapping("/prestador/{perfilPrestadorId}")
-    public List<OrcamentoResponseDTO> porPrestador(@PathVariable UUID perfilPrestadorId) {
-        return service.listarPorPrestador(perfilPrestadorId);
+    public List<OrcamentoResponseDTO> porPrestador(@PathVariable UUID perfilPrestadorId,
+                                                   @RequestParam(required = false) StatusOrcamento status) {
+        return service.listarPorPrestador(perfilPrestadorId, status);
     }
 
     @GetMapping("/{id}/historico")
@@ -59,31 +62,31 @@ public class SolicitacaoOrcamentoController {
 
     @PatchMapping("/{id}/aceitar")
     public OrcamentoResponseDTO aceitar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado,
-                                      @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
+                                        @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
         return service.aceitar(id, logado.getId(), dto);
     }
 
     @PatchMapping("/{id}/agendar")
     public OrcamentoResponseDTO agendar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado,
-                                      @Valid @RequestBody OrcamentoAgendamentoDTO dto) {
+                                        @Valid @RequestBody OrcamentoAgendamentoDTO dto) {
         return service.agendar(id, logado.getId(), dto);
     }
 
     @PatchMapping("/{id}/iniciar")
     public OrcamentoResponseDTO iniciar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado,
-                                      @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
+                                        @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
         return service.iniciar(id, logado.getId(), dto);
     }
 
     @PatchMapping("/{id}/concluir")
     public OrcamentoResponseDTO concluir(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado,
-                                      @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
+                                         @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
         return service.concluir(id, logado.getId(), dto);
     }
 
     @PatchMapping("/{id}/cancelar")
     public OrcamentoResponseDTO cancelar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado,
-                                      @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
+                                         @RequestBody(required = false) OrcamentoTransicaoDTO dto) {
         return service.cancelar(id, logado.getId(), dto);
     }
 }
