@@ -6,6 +6,7 @@ import br.com._hire.projeto_web.entity.Pagamento;
 import br.com._hire.projeto_web.entity.SolicitacaoOrcamento;
 import br.com._hire.projeto_web.enums.StatusOrcamento;
 import br.com._hire.projeto_web.enums.StatusPagamento;
+import br.com._hire.projeto_web.exception.AcessoNegadoException;
 import br.com._hire.projeto_web.exception.ConflitoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.factory.PagamentoFactories;
@@ -38,10 +39,13 @@ public class PagamentoService {
     private final PagamentoFactories pagamentoFactories;
 
     @Transactional
-    public PagamentoResponseDTO criar(PagamentoCreateDTO dto) {
+    public PagamentoResponseDTO criar(UUID usuarioId, PagamentoCreateDTO dto) {
         SolicitacaoOrcamento orcamento = pagamentoRepository.buscarOrcamentoParaAtualizar(dto.orcamentoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + dto.orcamentoId()));
 
+        if (!orcamento.getCliente().getId().equals(usuarioId)) {
+            throw new AcessoNegadoException("Somente o cliente do orçamento pode realizar o pagamento");
+        }
         if (!STATUS_QUE_PERMITEM_PAGAMENTO.contains(orcamento.getStatusAtual())) {
             throw new ConflitoException("Só é possível pagar orçamentos aceitos, agendados, em andamento ou concluídos");
         }
@@ -73,8 +77,9 @@ public class PagamentoService {
 
     /** PENDENTE -> PAGO. */
     @Transactional
-    public PagamentoResponseDTO confirmar(UUID id) {
+    public PagamentoResponseDTO confirmar(UUID id, UUID usuarioId) {
         Pagamento pagamento = buscarEntidade(id);
+        exigirParticipante(pagamento, usuarioId);
         exigirStatus(pagamento, StatusPagamento.PENDENTE, "confirmar");
         if (!STATUS_QUE_PERMITEM_PAGAMENTO.contains(pagamento.getOrcamento().getStatusAtual())) {
             throw new ConflitoException("O orçamento não está mais em um status que permita pagamento");
@@ -86,8 +91,9 @@ public class PagamentoService {
 
     /** PENDENTE -> FALHOU. */
     @Transactional
-    public PagamentoResponseDTO falhar(UUID id) {
+    public PagamentoResponseDTO falhar(UUID id, UUID usuarioId) {
         Pagamento pagamento = buscarEntidade(id);
+        exigirParticipante(pagamento, usuarioId);
         exigirStatus(pagamento, StatusPagamento.PENDENTE, "marcar como falho");
         pagamento.setStatus(StatusPagamento.FALHOU);
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
@@ -95,8 +101,9 @@ public class PagamentoService {
 
     /** PAGO -> ESTORNADO. */
     @Transactional
-    public PagamentoResponseDTO estornar(UUID id) {
+    public PagamentoResponseDTO estornar(UUID id, UUID usuarioId) {
         Pagamento pagamento = buscarEntidade(id);
+        exigirParticipante(pagamento, usuarioId);
         exigirStatus(pagamento, StatusPagamento.PAGO, "estornar");
         pagamento.setStatus(StatusPagamento.ESTORNADO);
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
@@ -110,6 +117,16 @@ public class PagamentoService {
     private void exigirStatus(Pagamento pagamento, StatusPagamento esperado, String acao) {
         if (pagamento.getStatus() != esperado) {
             throw new ConflitoException("Não é possível " + acao + " um pagamento com status " + pagamento.getStatus());
+        }
+    }
+
+    /** Só o cliente ou o prestador do orçamento podem alterar o status de um pagamento. */
+    private void exigirParticipante(Pagamento pagamento, UUID usuarioId) {
+        SolicitacaoOrcamento orcamento = pagamento.getOrcamento();
+        boolean cliente = orcamento.getCliente().getId().equals(usuarioId);
+        boolean prestador = orcamento.getPerfilPrestador().getUsuario().getId().equals(usuarioId);
+        if (!cliente && !prestador) {
+            throw new AcessoNegadoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
         }
     }
 }
