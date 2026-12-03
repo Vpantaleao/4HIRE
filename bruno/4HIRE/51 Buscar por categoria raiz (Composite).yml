@@ -1,0 +1,40 @@
+info:
+  name: 51 Buscar por categoria raiz (Composite)
+  type: http
+  seq: 37
+
+http:
+  method: GET
+  url: "{{baseUrl}}/prestadores?categoriaId={{raizId}}"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("buscar a raiz traz quem atende as subcategorias (Eletricista e Encanador)", function () {
+          const ids = res.body.map((p) => p.id);
+          expect(ids).to.include(bru.getVar("perfilJoaoId"));
+          expect(ids).to.include(bru.getVar("perfilAnaId"));
+        });
+
+        test("só prestadores ativos, com média e total de avaliações", function () {
+          res.body.forEach((p) => {
+            expect(p.ativo).to.equal(true);
+            expect(p.mediaAvaliacao).to.be.a("number");
+            expect(p.totalAvaliacoes).to.be.a("number");
+          });
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

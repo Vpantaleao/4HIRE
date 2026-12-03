@@ -1,0 +1,38 @@
+info:
+  name: 52 Buscar por subcategoria
+  type: http
+  seq: 38
+
+http:
+  method: GET
+  url: "{{baseUrl}}/prestadores?categoriaId={{catEletricistaId}}"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("Eletricista traz o João e não a Ana (encanadora)", function () {
+          const ids = res.body.map((p) => p.id);
+          expect(ids).to.include(bru.getVar("perfilJoaoId"));
+          expect(ids).to.not.include(bru.getVar("perfilAnaId"));
+        });
+
+        test("preço base é o da categoria buscada", function () {
+          const joao = res.body.find((p) => p.id === bru.getVar("perfilJoaoId"));
+          const eletricista = joao.categorias.find((c) => c.categoriaId === bru.getVar("catEletricistaId"));
+          expect(joao.precoBase).to.equal(eletricista.precoBaseCategoria);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

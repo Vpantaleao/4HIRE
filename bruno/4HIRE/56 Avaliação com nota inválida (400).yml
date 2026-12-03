@@ -1,0 +1,38 @@
+info:
+  name: 56 Avaliação com nota inválida (400)
+  type: http
+  seq: 42
+
+http:
+  method: POST
+  url: "{{baseUrl}}/avaliacoes"
+  body:
+    type: json
+    data: |-
+      {
+        "orcamentoId": "00000000-0000-0000-0000-000000000000",
+        "nota": 6
+      }
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 400", function () {
+          expect(res.status).to.equal(400);
+        });
+
+        test("mensagem de validação em português no campo nota", function () {
+          const nota = res.body.campos.find((c) => c.campo === "nota");
+          expect(nota.mensagem).to.equal("A nota deve ser de 1 a 5");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -26,8 +26,8 @@ public class AvaliacaoService {
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
     private final PerfilPrestadorRepository perfilPrestadorRepository;
 
-    @Transactional
     /** O avaliador é sempre o usuário logado. */
+    @Transactional
     public AvaliacaoResponseDTO criar(UUID avaliadorId, AvaliacaoCreateDTO dto) {
         SolicitacaoOrcamento orcamento = orcamentoRepository.findById(dto.orcamentoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado: " + dto.orcamentoId()));
@@ -69,9 +69,13 @@ public class AvaliacaoService {
     public MediaAvaliacaoDTO media(UUID perfilPrestadorId) {
         exigirPrestador(perfilPrestadorId);
         Double media = avaliacaoRepository.mediaPorPrestador(perfilPrestadorId);
-        double arredondada = media == null ? 0.0 : Math.round(media * 10) / 10.0;
-        return new MediaAvaliacaoDTO(perfilPrestadorId, arredondada,
+        return new MediaAvaliacaoDTO(perfilPrestadorId, arredondarMedia(media),
                 avaliacaoRepository.countByPerfilPrestadorId(perfilPrestadorId));
+    }
+
+    /** Média com 1 casa decimal; sem avaliações, 0.0. Usado aqui e na busca de prestadores. */
+    static double arredondarMedia(Double media) {
+        return media == null ? 0.0 : Math.round(media * 10) / 10.0;
     }
 
     private void exigirPrestador(UUID perfilPrestadorId) {

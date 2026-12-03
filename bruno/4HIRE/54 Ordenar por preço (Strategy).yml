@@ -1,0 +1,35 @@
+info:
+  name: 54 Ordenar por preço (Strategy)
+  type: http
+  seq: 40
+
+http:
+  method: GET
+  url: "{{baseUrl}}/prestadores?categoriaId={{raizId}}&ordenarPor=preco"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("menor preço primeiro; quem não tem preço vai para o fim", function () {
+          const precos = res.body.map((p) => p.precoBase);
+          const comPreco = precos.filter((v) => v !== null);
+          for (let i = 1; i < comPreco.length; i++) {
+            expect(comPreco[i - 1]).to.be.at.most(comPreco[i]);
+          }
+          expect(precos.slice(0, comPreco.length)).to.deep.equal(comPreco);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
