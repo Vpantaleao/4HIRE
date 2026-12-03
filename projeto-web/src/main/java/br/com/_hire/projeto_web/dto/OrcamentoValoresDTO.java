@@ -6,7 +6,9 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 
 public record OrcamentoValoresDTO(
-        @NotNull @PositiveOrZero BigDecimal valorVisitaTecnica,
-        @NotNull @PositiveOrZero BigDecimal valorMaoDeObra
+        @NotNull(message = "O valor da visita técnica é obrigatório")
+        @PositiveOrZero(message = "O valor da visita técnica não pode ser negativo") BigDecimal valorVisitaTecnica,
+        @NotNull(message = "O valor da mão de obra é obrigatório")
+        @PositiveOrZero(message = "O valor da mão de obra não pode ser negativo") BigDecimal valorMaoDeObra
 ) {
 }
