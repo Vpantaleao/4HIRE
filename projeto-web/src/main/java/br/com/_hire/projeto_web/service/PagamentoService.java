@@ -10,6 +10,7 @@ import br.com._hire.projeto_web.exception.AcessoNegadoException;
 import br.com._hire.projeto_web.exception.ConflitoException;
 import br.com._hire.projeto_web.exception.RecursoNaoEncontradoException;
 import br.com._hire.projeto_web.factory.PagamentoFactories;
+import br.com._hire.projeto_web.gateway.GatewayPagamento;
 import br.com._hire.projeto_web.repository.PagamentoRepository;
 import br.com._hire.projeto_web.repository.SolicitacaoOrcamentoRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -27,7 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PagamentoService {
 
-    private static final Set<StatusOrcamento> STATUS_QUE_PERMITEM_PAGAMENTO = EnumSet.of(
+    static final Set<StatusOrcamento> STATUS_QUE_PERMITEM_PAGAMENTO = EnumSet.of(
             StatusOrcamento.ACEITO, StatusOrcamento.AGENDADO,
             StatusOrcamento.EM_ANDAMENTO, StatusOrcamento.CONCLUIDO);
 
@@ -37,6 +37,7 @@ public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final SolicitacaoOrcamentoRepository orcamentoRepository;
     private final PagamentoFactories pagamentoFactories;
+    private final GatewayPagamento gateway;
 
     @Transactional
     public PagamentoResponseDTO criar(UUID usuarioId, PagamentoCreateDTO dto) {
@@ -58,6 +59,8 @@ public class PagamentoService {
         }
 
         Pagamento pagamento = pagamentoFactories.para(dto.metodo()).criar(orcamento, valor);
+        // a cobrança nasce PENDENTE; quem confirma ou recusa é o gateway, pelo webhook
+        pagamento.setTransacaoGateway(gateway.registrar(pagamento));
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
     }
 
@@ -75,36 +78,12 @@ public class PagamentoService {
                 .map(PagamentoResponseDTO::de).toList();
     }
 
-    /** PENDENTE -> PAGO. */
+    /** PAGO -> ESTORNADO. Só o administrador chega aqui (regra no SecurityConfig). */
     @Transactional
-    public PagamentoResponseDTO confirmar(UUID id, UUID usuarioId) {
+    public PagamentoResponseDTO estornar(UUID id) {
         Pagamento pagamento = buscarEntidade(id);
-        exigirParticipante(pagamento, usuarioId);
-        exigirStatus(pagamento, StatusPagamento.PENDENTE, "confirmar");
-        if (!STATUS_QUE_PERMITEM_PAGAMENTO.contains(pagamento.getOrcamento().getStatusAtual())) {
-            throw new ConflitoException("O orçamento não está mais em um status que permita pagamento");
-        }
-        pagamento.setStatus(StatusPagamento.PAGO);
-        pagamento.setDataPagamento(LocalDateTime.now());
-        return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
-    }
-
-    /** PENDENTE -> FALHOU. */
-    @Transactional
-    public PagamentoResponseDTO falhar(UUID id, UUID usuarioId) {
-        Pagamento pagamento = buscarEntidade(id);
-        exigirParticipante(pagamento, usuarioId);
-        exigirStatus(pagamento, StatusPagamento.PENDENTE, "marcar como falho");
-        pagamento.setStatus(StatusPagamento.FALHOU);
-        return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
-    }
-
-    /** PAGO -> ESTORNADO. */
-    @Transactional
-    public PagamentoResponseDTO estornar(UUID id, UUID usuarioId) {
-        Pagamento pagamento = buscarEntidade(id);
-        exigirParticipante(pagamento, usuarioId);
         exigirStatus(pagamento, StatusPagamento.PAGO, "estornar");
+        gateway.estornar(pagamento);
         pagamento.setStatus(StatusPagamento.ESTORNADO);
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
     }
@@ -117,16 +96,6 @@ public class PagamentoService {
     private void exigirStatus(Pagamento pagamento, StatusPagamento esperado, String acao) {
         if (pagamento.getStatus() != esperado) {
             throw new ConflitoException("Não é possível " + acao + " um pagamento com status " + pagamento.getStatus());
-        }
-    }
-
-    /** Só o cliente ou o prestador do orçamento podem alterar o status de um pagamento. */
-    private void exigirParticipante(Pagamento pagamento, UUID usuarioId) {
-        SolicitacaoOrcamento orcamento = pagamento.getOrcamento();
-        boolean cliente = orcamento.getCliente().getId().equals(usuarioId);
-        boolean prestador = orcamento.getPerfilPrestador().getUsuario().getId().equals(usuarioId);
-        if (!cliente && !prestador) {
-            throw new AcessoNegadoException("Somente o cliente ou o prestador do orçamento podem realizar esta ação");
         }
     }
 }

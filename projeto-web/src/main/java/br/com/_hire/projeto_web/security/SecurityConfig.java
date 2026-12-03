@@ -44,12 +44,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios").permitAll()
+                        // chamado pelo gateway, não por usuário: autentica pelo segredo no cabeçalho
+                        .requestMatchers(HttpMethod.POST, "/webhooks/pagamentos").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         // só administrador mexe em categorias e verifica prestador
                         .requestMatchers(HttpMethod.POST, "/categorias").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.PUT, "/categorias/*").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.DELETE, "/categorias/*").hasRole("ADMINISTRADOR")
                         .requestMatchers(HttpMethod.PATCH, "/prestadores/*/verificacao").hasRole("ADMINISTRADOR")
+                        // estorno é decisão da plataforma (ex.: disputa), não do cliente ou do prestador
+                        .requestMatchers(HttpMethod.PATCH, "/pagamentos/*/estornar").hasRole("ADMINISTRADOR")
                         .anyRequest().authenticated())
                 // sem token (ou token inválido) -> 401; logado sem permissão -> 403 (padrão do Spring)
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

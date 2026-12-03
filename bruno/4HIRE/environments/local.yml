@@ -3,3 +3,6 @@ variables:
   - name: baseUrl
     value: http://localhost:8081
     description: "URL da API. Os demais ids são descobertos pelas requests 00 a 03."
+  - name: gatewaySegredo
+    value: segredo-gateway-dev
+    description: "Segredo do webhook do gateway simulado (GATEWAY_WEBHOOK_SEGREDO na API)."

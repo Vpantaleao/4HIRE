@@ -20,7 +20,9 @@ http:
 runtime:
   scripts:
     - type: after-response
-      code: bru.setVar("pagamentoId", res.body.id);
+      code: |-
+        bru.setVar("pagamentoId", res.body.id);
+        bru.setVar("transacaoGateway", res.body.transacaoGateway);
     - type: tests
       code: |-
         test("status 201", function () {
@@ -30,6 +32,10 @@ runtime:
         test("pagamento PENDENTE com o valor total (187)", function () {
           expect(res.body.status).to.equal("PENDENTE");
           expect(Number(res.body.valor)).to.equal(187);
+        });
+
+        test("cobrança registrada no gateway", function () {
+          expect(res.body.transacaoGateway).to.match(/^SIM-/);
         });
 
 settings:
