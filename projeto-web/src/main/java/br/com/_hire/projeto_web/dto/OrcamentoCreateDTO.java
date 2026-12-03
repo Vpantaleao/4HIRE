@@ -9,11 +9,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record OrcamentoCreateDTO(
-        @NotNull UUID perfilPrestadorId,
-        @NotNull Integer categoriaId,
-        @NotNull UUID conversaId,
-        @NotBlank String descricaoServico,
-        @NotBlank String enderecoTexto,
+        @NotNull(message = "O prestador é obrigatório") UUID perfilPrestadorId,
+        @NotNull(message = "A categoria é obrigatória") Integer categoriaId,
+        @NotNull(message = "A conversa é obrigatória") UUID conversaId,
+        @NotBlank(message = "A descrição do serviço é obrigatória") String descricaoServico,
+        @NotBlank(message = "O endereço do serviço é obrigatório") String enderecoTexto,
         BigDecimal latitudeServico,
         BigDecimal longitudeServico,
         LocalDateTime dataAgendamento,
