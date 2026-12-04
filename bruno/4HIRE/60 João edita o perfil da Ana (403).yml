@@ -1,0 +1,35 @@
+info:
+  name: 60 João edita o perfil da Ana (403)
+  type: http
+  seq: 46
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/prestadores/{{perfilAnaId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "biografia": "Perfil alterado por outro prestador",
+        "raioAtendimentoKm": 1
+      }
+  auth:
+    type: bearer
+    token: "{{tokenJoao}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 403", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Só o dono do perfil de prestador (ou o admin) edita, ativa, desativa e muda categorias e preços.

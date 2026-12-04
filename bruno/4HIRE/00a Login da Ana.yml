@@ -29,6 +29,7 @@ runtime:
           expect(res.body.token).to.be.a("string");
           expect(res.body.nome).to.be.a("string");
           expect(res.body.perfil).to.equal("USUARIO");
+          expect(res.body.usuarioId).to.equal(bru.getVar("anaUsuarioId"));
         });
 
 settings:

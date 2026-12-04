@@ -69,6 +69,15 @@ public class PagamentoService {
         return PagamentoResponseDTO.de(buscarEntidade(id));
     }
 
+    /** Todos os pagamentos, mais recentes primeiro (painel do admin); {@code status} filtra. */
+    @Transactional(readOnly = true)
+    public List<PagamentoResponseDTO> listar(StatusPagamento status) {
+        List<Pagamento> pagamentos = status == null
+                ? pagamentoRepository.findAllByOrderByDataCriacaoDesc()
+                : pagamentoRepository.findByStatusOrderByDataCriacaoDesc(status);
+        return pagamentos.stream().map(PagamentoResponseDTO::de).toList();
+    }
+
     @Transactional(readOnly = true)
     public List<PagamentoResponseDTO> listarPorOrcamento(UUID orcamentoId) {
         if (!orcamentoRepository.existsById(orcamentoId)) {
