@@ -28,6 +28,6 @@ public class AuthController {
         var autenticacao = authenticationManager.authenticate(credenciais);
         Usuario usuario = (Usuario) autenticacao.getPrincipal();
 
-        return new LoginResponseDTO(tokenService.gerarToken(usuario), usuario.getNome(), usuario.getPerfil());
+        return new LoginResponseDTO(tokenService.gerarToken(usuario), usuario.getId(), usuario.getNome(), usuario.getPerfil());
     }
 }

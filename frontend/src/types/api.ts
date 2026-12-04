@@ -41,6 +41,7 @@ export type Perfil = "USUARIO" | "ADMINISTRADOR";
 
 export interface LoginResponseAPI {
     token: string;
+    usuarioId: string;
     nome: string;
     perfil: Perfil;
 }

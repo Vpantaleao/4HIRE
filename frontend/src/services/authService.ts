@@ -27,18 +27,8 @@ export async function entrar(email: string, senha: string) {
         body: JSON.stringify({ email, senha }),
     });
 
-    // O login não devolve o id: guardamos o token e buscamos o usuário pelo e-mail.
-    // TROCAR quando a API devolver usuarioId (ou GET /usuarios/me).
-    salvarSessao({ ...resposta, usuarioId: "" });
-    const usuarios = await listarUsuarios();
-    const eu = usuarios.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase(),
-    );
-    if (!eu) {
-        limparSessao();
-        throw new Error("Não foi possível carregar o usuário.");
-    }
-    salvarSessao({ ...resposta, usuarioId: eu.id });
+    // O login já devolve token, id, nome e perfil de quem entrou.
+    salvarSessao(resposta);
     return resposta;
 }
 

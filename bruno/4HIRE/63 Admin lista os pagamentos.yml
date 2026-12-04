@@ -1,0 +1,33 @@
+info:
+  name: 63 Admin lista os pagamentos
+  type: http
+  seq: 49
+
+http:
+  method: GET
+  url: "{{baseUrl}}/pagamentos"
+  auth:
+    type: bearer
+    token: "{{tokenAdmin}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 200", function () {
+          expect(res.status).to.equal(200);
+        });
+
+        test("lista com o pagamento do fluxo", function () {
+          expect(res.body).to.be.an("array");
+          expect(res.body.map(p => p.id)).to.include(bru.getVar("pagamentoId"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Painel do admin: todos os pagamentos, mais recentes primeiro. Aceita ?status=PENDENTE|PAGO|FALHOU|ESTORNADO.

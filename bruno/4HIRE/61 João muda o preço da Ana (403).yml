@@ -1,0 +1,34 @@
+info:
+  name: 61 João muda o preço da Ana (403)
+  type: http
+  seq: 47
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/prestador-categorias/prestador/{{perfilAnaId}}/categoria/{{catEncanadorId}}"
+  body:
+    type: json
+    data: |-
+      {
+        "precoBaseCategoria": 1
+      }
+  auth:
+    type: bearer
+    token: "{{tokenJoao}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 403", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Preço e categorias do prestador são só do dono do perfil (ou do admin).

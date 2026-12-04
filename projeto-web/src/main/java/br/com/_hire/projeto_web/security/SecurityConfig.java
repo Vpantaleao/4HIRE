@@ -54,6 +54,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/prestadores/*/verificacao").hasRole("ADMINISTRADOR")
                         // estorno é decisão da plataforma (ex.: disputa), não do cliente ou do prestador
                         .requestMatchers(HttpMethod.PATCH, "/pagamentos/*/estornar").hasRole("ADMINISTRADOR")
+                        // a lista de todos os pagamentos é do painel do admin
+                        .requestMatchers(HttpMethod.GET, "/pagamentos").hasRole("ADMINISTRADOR")
                         .anyRequest().authenticated())
                 // sem token (ou token inválido) -> 401; logado sem permissão -> 403 (padrão do Spring)
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

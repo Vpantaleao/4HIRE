@@ -20,6 +20,10 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, UUID> {
 
     List<Pagamento> findByOrcamentoIdOrderByDataCriacaoDesc(UUID orcamentoId);
 
+    List<Pagamento> findAllByOrderByDataCriacaoDesc();
+
+    List<Pagamento> findByStatusOrderByDataCriacaoDesc(StatusPagamento status);
+
     Optional<Pagamento> findByTransacaoGateway(String transacaoGateway);
 
     boolean existsByOrcamentoIdAndStatusIn(UUID orcamentoId, Collection<StatusPagamento> status);

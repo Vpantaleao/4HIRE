@@ -6,10 +6,13 @@ import br.com._hire.projeto_web.dto.PerfilPrestadorUpdateDTO;
 import br.com._hire.projeto_web.dto.PerfilPrestadorVerificacaoDTO;
 import br.com._hire.projeto_web.dto.PrestadorBuscaDTO;
 import br.com._hire.projeto_web.service.BuscaPrestadorService;
+import br.com._hire.projeto_web.entity.Usuario;
+import br.com._hire.projeto_web.security.ControleAcesso;
 import br.com._hire.projeto_web.service.PerfilPrestadorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,10 +25,13 @@ public class PerfilPrestadorController {
 
     private final PerfilPrestadorService service;
     private final BuscaPrestadorService buscaService;
+    private final ControleAcesso acesso;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PerfilPrestadorResponseDTO criar(@Valid @RequestBody PerfilPrestadorCreateDTO dto) {
+    public PerfilPrestadorResponseDTO criar(@Valid @RequestBody PerfilPrestadorCreateDTO dto,
+                                            @AuthenticationPrincipal Usuario logado) {
+        acesso.exigirProprioUsuarioOuAdmin(logado, dto.usuarioId());
         return service.criar(dto);
     }
 
@@ -54,17 +60,21 @@ public class PerfilPrestadorController {
 
     @PutMapping("/{id}")
     public PerfilPrestadorResponseDTO atualizar(@PathVariable UUID id,
-                                                @Valid @RequestBody PerfilPrestadorUpdateDTO dto) {
+                                                @Valid @RequestBody PerfilPrestadorUpdateDTO dto,
+                                                @AuthenticationPrincipal Usuario logado) {
+        acesso.exigirDonoDoPerfilOuAdmin(logado, id);
         return service.atualizar(id, dto);
     }
 
     @PatchMapping("/{id}/ativar")
-    public PerfilPrestadorResponseDTO ativar(@PathVariable UUID id) {
+    public PerfilPrestadorResponseDTO ativar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado) {
+        acesso.exigirDonoDoPerfilOuAdmin(logado, id);
         return service.alterarAtivo(id, true);
     }
 
     @PatchMapping("/{id}/desativar")
-    public PerfilPrestadorResponseDTO desativar(@PathVariable UUID id) {
+    public PerfilPrestadorResponseDTO desativar(@PathVariable UUID id, @AuthenticationPrincipal Usuario logado) {
+        acesso.exigirDonoDoPerfilOuAdmin(logado, id);
         return service.alterarAtivo(id, false);
     }
 

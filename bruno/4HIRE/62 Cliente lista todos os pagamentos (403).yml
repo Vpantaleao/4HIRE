@@ -1,0 +1,28 @@
+info:
+  name: 62 Cliente lista todos os pagamentos (403)
+  type: http
+  seq: 48
+
+http:
+  method: GET
+  url: "{{baseUrl}}/pagamentos"
+  auth:
+    type: bearer
+    token: "{{tokenCliente}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status 403", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: A lista de todos os pagamentos é do painel do admin.
