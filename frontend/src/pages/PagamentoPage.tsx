@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Carregando, Erro, Selo, StatusBadge } from "../components/ui";
 import { useCarregar } from "../hooks/useCarregar";
@@ -44,6 +44,25 @@ export default function PagamentoPage() {
             setGerando(false);
         }
     }
+
+    // Enquanto houver pagamento PENDENTE, consulta o status a cada 3 s: quem confirma é o
+    // gateway (webhook), então a tela precisa perceber sozinha quando virar PAGO ou FALHOU.
+    const assinatura = dados?.pagamentos.map((p) => `${p.id}:${p.status}`).join(",") ?? "";
+    const aguardando = dados?.pagamentos.some((p) => p.status === "PENDENTE") ?? false;
+    useEffect(() => {
+        if (!aguardando) return;
+        const timer = window.setInterval(async () => {
+            try {
+                const atuais = await pagamentosDoOrcamento(id);
+                atuais.sort((a, b) => b.dataCriacao.localeCompare(a.dataCriacao));
+                if (atuais.map((p) => `${p.id}:${p.status}`).join(",") !== assinatura) recarregar();
+            } catch {
+                // falha momentânea de rede: tenta de novo no próximo ciclo
+            }
+        }, 3000);
+        return () => window.clearInterval(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [aguardando, assinatura, id]);
 
     if (carregando) return <main className="pagina"><Carregando /></main>;
     if (!dados) return <main className="pagina"><Erro mensagem={erro} /></main>;
@@ -124,7 +143,7 @@ export default function PagamentoPage() {
                                     <button className="btn-mini" onClick={() => navigator.clipboard?.writeText(ativo.transacaoGateway ?? "")}>Copiar</button>
                                 </div>
                             )}
-                            <p className="fino">Status: aguardando pagamento</p>
+                            <p className="fino">Status: aguardando confirmação do gateway · atualiza sozinho</p>
                         </section>
                     )}
                 </aside>
