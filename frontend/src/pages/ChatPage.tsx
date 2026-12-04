@@ -1,5 +1,4 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
 import type { MensagemAPI } from "../types/api";
 import { mensagemDeErro } from "../services/api";
 import {
@@ -11,8 +10,12 @@ import { getUsuarioId } from "../services/sessao";
 
 const INTERVALO_MS = 4000;
 
-export default function ChatPage() {
-    const { id } = useParams<{ id: string }>();
+interface Props {
+    conversaId: string;
+    titulo: string;
+}
+
+export default function ChatPanel({ conversaId, titulo }: Props) {
     const usuarioId = getUsuarioId() ?? "";
     const [mensagens, setMensagens] = useState<MensagemAPI[]>([]);
     const [texto, setTexto] = useState("");
@@ -24,13 +27,12 @@ export default function ChatPage() {
         let ativo = true;
 
         async function atualizar() {
-            if (!id) return;
             try {
-                const lista = await listarMensagens(id);
+                const lista = await listarMensagens(conversaId);
                 if (!ativo) return;
                 setMensagens(lista);
                 setErro(null);
-                await marcarLidas(id, usuarioId);
+                await marcarLidas(conversaId, usuarioId);
             } catch (err) {
                 if (ativo) setErro(mensagemDeErro(err));
             }
@@ -42,7 +44,7 @@ export default function ChatPage() {
             ativo = false;
             clearInterval(timer);
         };
-    }, [id, usuarioId, versao]);
+    }, [conversaId, usuarioId, versao]);
 
     useEffect(() => {
         fim.current?.scrollIntoView({ behavior: "smooth" });
@@ -51,9 +53,9 @@ export default function ChatPage() {
     async function enviar(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         const conteudo = texto.trim();
-        if (!id || !conteudo) return;
+        if (!conteudo) return;
         try {
-            await enviarMensagem(id, usuarioId, conteudo);
+            await enviarMensagem(conversaId, usuarioId, conteudo);
             setTexto("");
             setVersao((v) => v + 1);
         } catch (err) {
@@ -62,60 +64,42 @@ export default function ChatPage() {
     }
 
     return (
-        <main style={{ maxWidth: 560, margin: "32px auto", padding: 16 }}>
-            <p>
-                <Link to="/conversas">← Conversas</Link>
-            </p>
+        <div className="chat">
+            <div className="chat-header">{titulo}</div>
+            {erro && <p className="erro" style={{ padding: "8px 24px" }}>{erro}</p>}
 
-            {erro && <p style={{ color: "crimson" }}>{erro}</p>}
-
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 6,
-                    height: "60vh",
-                    overflowY: "auto",
-                    border: "1px solid #ccc",
-                    borderRadius: 8,
-                    padding: 12,
-                }}
-            >
+            <div className="chat-mensagens">
                 {mensagens.map((m) => {
                     const sistema = m.conteudoTexto.startsWith("[Sistema]");
                     const minha = m.remetenteId === usuarioId;
                     return (
                         <div
                             key={m.id}
-                            style={{
-                                alignSelf: sistema ? "center" : minha ? "flex-end" : "flex-start",
-                                background: sistema ? "#fff3cd" : minha ? "#d1e7dd" : "#e9ecef",
-                                color: "#222",
-                                borderRadius: 8,
-                                padding: "6px 10px",
-                                maxWidth: "80%",
-                                fontStyle: sistema ? "italic" : "normal",
-                            }}
+                            className={`bolha ${sistema ? "sistema" : minha ? "minha" : "outra"}`}
                         >
-                            {m.conteudoTexto}
-                            <div style={{ fontSize: 11, opacity: 0.6 }}>
-                                {new Date(m.dataEnvio).toLocaleString("pt-BR")}
-                            </div>
+                            {sistema
+                                ? m.conteudoTexto.replace("[Sistema] ", "")
+                                : m.conteudoTexto}
+                            <time>
+                                {new Date(m.dataEnvio).toLocaleTimeString("pt-BR", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                })}
+                            </time>
                         </div>
                     );
                 })}
                 <div ref={fim} />
             </div>
 
-            <form onSubmit={enviar} style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <form onSubmit={enviar} className="chat-form">
                 <input
                     value={texto}
                     onChange={(e) => setTexto(e.target.value)}
-                    placeholder="Digite uma mensagem"
-                    style={{ flex: 1 }}
+                    placeholder="Escreva uma mensagem..."
                 />
-                <button type="submit">Enviar</button>
+                <button type="submit" aria-label="Enviar">➤</button>
             </form>
-        </main>
+        </div>
     );
 }

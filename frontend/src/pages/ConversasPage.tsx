@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { Avatar } from "../components/ui";
 import { mensagemDeErro } from "../services/api";
-import { logout } from "../services/authService";
 import { carregarConversas, type ItemConversa } from "../services/chatService";
-import { getNome, getUsuarioId } from "../services/sessao";
+import { getUsuarioId } from "../services/sessao";
+import ChatPanel from "./ChatPage";
 
 const INTERVALO_MS = 5000;
 
 export default function ConversasPage() {
-    const navigate = useNavigate();
+    const { id } = useParams<{ id: string }>();
     const usuarioId = getUsuarioId() ?? "";
     const [itens, setItens] = useState<ItemConversa[]>([]);
     const [erro, setErro] = useState<string | null>(null);
@@ -39,61 +40,45 @@ export default function ConversasPage() {
         };
     }, [usuarioId]);
 
-    function sair() {
-        logout();
-        navigate("/login", { replace: true });
-    }
+    const selecionada = itens.find((i) => i.conversa.id === id);
+    const titulo = selecionada
+        ? `${selecionada.outroNome} (${selecionada.papel === "cliente" ? "Prestador" : "Cliente"})`
+        : "Conversa";
 
     return (
-        <main style={{ maxWidth: 560, margin: "32px auto", padding: 16 }}>
-            <header style={{ display: "flex", justifyContent: "space-between" }}>
-                <h1 style={{ margin: 0 }}>Conversas</h1>
-                <span>
-          {getNome()} <button onClick={sair}>Sair</button>
-        </span>
-            </header>
-
-            {erro && <p style={{ color: "crimson" }}>{erro}</p>}
-            {carregando && <p>Carregando conversas...</p>}
-            {!carregando && !erro && itens.length === 0 && (
-                <p>Você ainda não tem conversas.</p>
-            )}
-
-            <ul style={{ listStyle: "none", padding: 0 }}>
-                {itens.map(({ conversa, outroNome, papel, naoLidas }) => (
-                    <li key={conversa.id} style={{ marginBottom: 8 }}>
+        <main className="pagina">
+            <h1 className="titulo">Suas Conversas</h1>
+            <div className="conversas">
+                <aside className="conversas-lista">
+                    {erro && <p className="erro" style={{ padding: 16 }}>{erro}</p>}
+                    {carregando && <p className="vazio">Carregando conversas...</p>}
+                    {!carregando && !erro && itens.length === 0 && (
+                        <p className="vazio">Você ainda não tem conversas.</p>
+                    )}
+                    {itens.map(({ conversa, outroNome, papel, naoLidas }) => (
                         <Link
+                            key={conversa.id}
                             to={`/conversas/${conversa.id}`}
-                            style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                padding: 12,
-                                border: "1px solid #ccc",
-                                borderRadius: 8,
-                                textDecoration: "none",
-                                color: "inherit",
-                            }}
+                            className={conversa.id === id ? "conversa-item ativa" : "conversa-item"}
                         >
-              <span>
-                <strong>{outroNome}</strong>{" "}
-                  <small>(você como {papel})</small>
-              </span>
-                            {naoLidas > 0 && (
-                                <span
-                                    style={{
-                                        background: "crimson",
-                                        color: "white",
-                                        borderRadius: 12,
-                                        padding: "0 8px",
-                                    }}
-                                >
-                  {naoLidas}
-                </span>
-                            )}
+                            <Avatar nome={outroNome} />
+                            <span className="conversa-info">
+                                <strong>{outroNome}</strong>
+                                <small>Você como {papel}</small>
+                            </span>
+                            {naoLidas > 0 && <span className="contador">{naoLidas}</span>}
                         </Link>
-                    </li>
-                ))}
-            </ul>
+                    ))}
+                </aside>
+
+                <section className="conversas-chat">
+                    {id ? (
+                        <ChatPanel key={id} conversaId={id} titulo={titulo} />
+                    ) : (
+                        <p className="vazio centro">Selecione uma conversa</p>
+                    )}
+                </section>
+            </div>
         </main>
     );
 }
